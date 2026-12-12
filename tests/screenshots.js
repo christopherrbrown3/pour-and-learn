@@ -6,7 +6,7 @@ const root=path.join(__dirname,'..'),out=path.join(root,'docs','screenshots');fs
 const types={'.html':'text/html','.js':'text/javascript','.png':'image/png','.webmanifest':'application/manifest+json'};
 const srv=http.createServer((q,r)=>{let p=decodeURIComponent(q.url.split('?')[0].split('#')[0]);if(p.endsWith('/'))p+='index.html';
  const f=path.join(root,p);fs.readFile(f,(e,b)=>{if(e){r.writeHead(404);r.end();return}r.writeHead(200,{'content-type':types[path.extname(f)]||'application/octet-stream'});r.end(b)})});
-const seed={v:2,grade:1,adapt:true,sound:false,voice:false,world:'m',help:{add10nc:1},plays:[],best:{},
+const seed={v:2,grade:1,adapt:true,sound:false,voice:false,world:'m',help:{},plays:[],best:{},
  stars:{count5:3,shapes:3,count10:3,add10:2,take:3,add10nc:1,tens:2,letters:3,fam:3,vow:2,spell:3,famnc:2}};
 const errors=[];
 async function shoot(browserType,dev,tag){
@@ -29,6 +29,11 @@ async function shoot(browserType,dev,tag){
  await play('spellpics',`play-spellpics`,4);
  await play('shapes',`play-shapes`,2);
  await play('digraph',`play-digraph`,0);
+ await play('clock',`play-clock`,1);
+ await play('clap',`play-clap`,1);
+ await play('hundreds',`play-hundreds`,1);
+ await play('caps',`play-caps`,1);
+ await play('spell5',`play-spell5`,2);
  // pour in action
  await pg.evaluate(()=>{PL.start('fam',true)});await pg.waitForTimeout(400);
  const mv=await pg.evaluate(()=>{const G=PL.G,r=PL.solve(G.tubes.map(t=>t.map(x=>x.tok)),PL.lv.cap,G.kind,G.targets);return r.first});

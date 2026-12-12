@@ -155,6 +155,7 @@ button:disabled{opacity:.45}
 .tally s{position:absolute;left:-5px;right:-5px;top:42%;height:4px;background:currentColor;transform:rotate(-28deg);border-radius:2px}
 .shp{height:calc(var(--lh)*.74);width:calc(var(--lh)*.74)}
 .blk{height:calc(var(--lh)*.72);max-width:calc(var(--tw) - 14px)}
+.clk{width:calc(var(--lh)*.8);height:calc(var(--lh)*.8)}
 .two{font-size:calc(var(--fs)*.46);line-height:1.08;text-align:center;white-space:normal}
 .pw{display:flex;flex-direction:column;align-items:center;line-height:1}
 .pw .em{font-size:calc(var(--lh)*.42)}
@@ -311,7 +312,7 @@ button:disabled{opacity:.45}
 const $=s=>document.querySelector(s);
 const PAL=[['#ff5d6c','#fff'],['#ff9f1c','#2b1500'],['#ffd23f','#2b2100'],['#2ec27e','#04200e'],['#19b8c9','#04222a'],['#4c8dff','#fff'],['#a46bff','#fff'],['#ff6fb5','#2a0618']];
 const NEUTRAL='#dff1fc';
-const WORDS=['zero','one','two','three','four','five','six','seven','eight','nine','ten'];
+const WORDS=['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen','twenty'];
 const rnd=n=>Math.floor(Math.random()*n);
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
 const pick=(a,n)=>shuffle(a).slice(0,n);
@@ -335,6 +336,9 @@ const blocks=(t,o)=>{const W=t*6+(o?Math.min(o,3)*5+1:0)-1,H=22;let s='';
  for(let i=0;i<t;i++)for(let k=0;k<10;k++)s+=`<rect x="${i*6}" y="${(k*2.2).toFixed(1)}" width="4.6" height="1.9" rx=".4"/>`;
  for(let j=0;j<o;j++)s+=`<rect x="${t*6+(j%3)*5}" y="${(H-4.2-Math.floor(j/3)*5).toFixed(1)}" width="4.1" height="4.1" rx=".6"/>`;
  return `<svg class="blk" viewBox="-1 -1 ${W+2} ${H+2}" style="width:calc(var(--lh)*${(.72*(W+2)/(H+2)).toFixed(3)})" fill="currentColor">${s}</svg>`};
+/* A clock face showing h:m. */
+const clock=(h,m)=>{const R=a=>a*Math.PI/180,hand=(a,l,w)=>`<line x1="0" y1="0" x2="${(l*Math.sin(R(a))).toFixed(2)}" y2="${(-l*Math.cos(R(a))).toFixed(2)}" stroke-width="${w}" stroke-linecap="round"/>`;
+ return `<svg class="clk" viewBox="-12 -12 24 24" fill="none" stroke="currentColor"><circle r="10.6" stroke-width="1.7"/>${range(0,11).map(i=>`<circle cx="${(8.6*Math.sin(R(i*30))).toFixed(2)}" cy="${(-8.6*Math.cos(R(i*30))).toFixed(2)}" r="${i%3?.55:1.05}" fill="currentColor" stroke="none"/>`).join('')}${hand((h%12+m/60)*30,5,2.5)}${hand(m*6,7.8,1.6)}<circle r="1.3" fill="currentColor" stroke="none"/></svg>`};
 const pw=(em,w)=>`<span class="pw"><span class="em">${em}</span><span>${w}</span></span>`;
 const addF=(v,lo=1,hi=10)=>range(Math.max(lo,v-hi),Math.min(hi,v-lo)).map(a=>[a,v-a]);
 const subF=(v,max=10)=>range(v+1,max).map(a=>[a,a-v]);
@@ -353,6 +357,19 @@ const P3=[['cat','🐱'],['dog','🐶'],['sun','☀️'],['pig','🐷'],['bus','
 const P4=[['frog','🐸'],['duck','🦆'],['fish','🐟'],['crab','🦀'],['star','⭐'],['drum','🥁'],['sock','🧦'],['milk','🥛'],['ship','🚢'],['tent','⛺'],['hand','✋'],['bird','🐦'],['moon','🌙'],['cake','🎂'],['kite','🪁'],['bike','🚲'],['ring','💍'],['bell','🔔'],['tree','🌳'],['door','🚪'],['boat','⛵'],['coat','🧥'],['corn','🌽'],['shoe','👟']];
 const SIGHT3=['the','and','see','you','can','was','for','are','not','she','yes','big','red','run','get','had','his','her','one','two','all','but','out','say'];
 const SIGHT4=['said','they','have','what','were','from','come','some','want','this','that','with','like','look','here','when','them','your','went','will','good','play','jump','down'];
+const SIGHT5=['there','where','could','would','their','which','about','after','again','every','going','three','under','water','first','found','green','right','small','think','those','today','never','other'];
+const LITTLE=['at','in','up','on','it','is','go','me','we','he','am','an','be','do','my','to','us','by','so','if'];
+const P5=[['snake','🐍'],['train','🚆'],['apple','🍎'],['horse','🐴'],['mouse','🐭'],['tiger','🐯'],['zebra','🦓'],['house','🏠'],['plant','🪴'],['bread','🍞'],['grape','🍇'],['lemon','🍋'],['robot','🤖'],['chair','🪑'],['cloud','☁️'],['heart','❤️'],['sheep','🐑'],['whale','🐳'],['shark','🦈'],['candy','🍬'],['crown','👑'],['truck','🚚'],['pizza','🍕'],['clock','🕰️']];
+const CATS={animals:[['cat','🐱'],['dog','🐶'],['pig','🐷'],['cow','🐮'],['fox','🦊'],['hen','🐔'],['frog','🐸']],food:[['cake','🎂'],['milk','🥛'],['egg','🥚'],['corn','🌽'],['pear','🍐'],['apple','🍎'],['pizza','🍕']],'things that go':[['bus','🚌'],['car','🚗'],['van','🚐'],['ship','🚢'],['boat','⛵'],['bike','🚲'],['train','🚂']],clothes:[['hat','🎩'],['sock','🧦'],['shoe','👟'],['coat','🧥'],['dress','👗'],['shirt','👕']],sky:[['sun','☀️'],['moon','🌙'],['star','⭐'],['cloud','☁️'],['rain','🌧️'],['snow','❄️']]};
+const CLAP={1:[['cat','🐱'],['dog','🐶'],['sun','☀️'],['fish','🐟'],['star','⭐'],['bus','🚌'],['cake','🎂']],2:[['apple','🍎'],['tiger','🐯'],['rabbit','🐰'],['pencil','✏️'],['monkey','🐵'],['rocket','🚀'],['pizza','🍕']],3:[['banana','🍌'],['dinosaur','🦕'],['butterfly','🦋'],['elephant','🐘'],['tomato','🍅'],['kangaroo','🦘'],['octopus','🐙']]};
+const FAM2={ell:['bell','well','tell','sell','yell','shell'],ill:['hill','fill','will','pill','mill','spill'],ake:['cake','make','lake','bake','rake','snake'],ing:['ring','king','sing','wing','thing'],ock:['sock','rock','lock','clock','block'],ump:['jump','bump','pump','lump','stump']};
+const BLEND={bl:['black','blue','block','blob','blink'],st:['stop','star','step','stick','stem'],fr:['frog','from','free','fresh','fry'],tr:['tree','trip','trap','truck','train'],gr:['grab','grin','green','grass','grow'],sl:['slip','sled','slow','slide','slam']};
+const ENDB={nd:['hand','band','sand','pond','wind','send'],st:['fast','last','nest','best','list','must'],mp:['jump','lamp','camp','bump','pump'],nk:['pink','sink','bank','wink','honk']};
+const MAGIC={a:['cake','make','game','name','lake','gate'],i:['bike','kite','time','five','ride','line'],o:['home','bone','rope','nose','hole','note'],u:['cute','tube','mule','huge','rule']};
+const TEAM={ee:['tree','see','feet','bee','seed','sleep'],ea:['eat','sea','read','leaf','team','bean'],oa:['boat','coat','road','soap','goat','toad'],ai:['rain','mail','tail','paint','snail','wait']};
+/* Three-letter words grouped by their last letter, built from the lists above. */
+const END=(()=>{const ws=[...new Set([...Object.values(VOW).flat(),...P3.map(x=>x[0]),...Object.values(FAM).flat()])].filter(w=>w.length===3),o={};
+ ws.forEach(w=>{(o[w[2]]=o[w[2]]||[]).push(w)});for(const k in o)if(o[k].length<4)delete o[k];return o})();
 const noAna=ws=>new Set(ws.map(w=>[...w].sort().join(''))).size===ws.length;
 function pickWords(list,n){let w;do{w=pick(list,n)}while(!noAna(w.map(x=>Array.isArray(x)?x[0]:x)));return w}
 function spellMake(words,showWord,pics){const cs=colors(words.length);
@@ -360,6 +377,18 @@ function spellMake(words,showWord,pics){const cs=colors(words.length);
   clues:words.map((w,i)=>({h:(pics?`<span class="pic">${pics[i]}</span>`:'')+(showWord?`<span>${w}</span>`:''),c:cs[i],say:w}))}}
 const wordsMake=(dict,n,und,clue)=>{const ks=pick(Object.keys(dict),n);return grp(ks,k=>pick(dict[k],4).map(w=>[und?und(w,k):w,'w',w]),clue)};
 
+const firstMake=()=>{const ks=pick(Object.keys(FIRST),3),cs=colors(3);
+ return{layers:ks.flatMap((k,i)=>pick(FIRST[k],4).map(([w,e])=>L(k,cs[i],pw(e,w),'p',w))),clues:ks.map((k,i)=>({h:`<big>${k}</big>`,c:cs[i],say:`${k}, like ${FIRST[k][0][0]}`}))}};
+const catsMake=()=>{const ks=pick(Object.keys(CATS),3),cs=colors(3);
+ return{layers:ks.flatMap((k,i)=>pick(CATS[k],4).map(([w,e])=>L(k,cs[i],pw(e,w),'p',w))),clues:ks.map((k,i)=>({h:k,c:cs[i],say:k}))}};
+const fam2Make=und=>wordsMake(FAM2,3,und?(w,f)=>w.slice(0,-f.length)+'<u>'+f+'</u>':null,f=>({h:'-'+f,say:`the ${f} family, like ${FAM2[f][0]}`}));
+const blendMake=und=>wordsMake(BLEND,3,und?(w,k)=>'<u>'+k+'</u>'+w.slice(k.length):null,k=>({h:`<big>${k}</big>`,say:`${k}, like ${BLEND[k][0]}`}));
+const magicMake=und=>wordsMake(MAGIC,3,und?(w,v)=>w.replace(new RegExp('('+v+')(.)e$'),'<u>$1</u>$2<u>e</u>'):null,v=>({h:`<big>${v}_e</big>`,say:`long ${v}, like ${MAGIC[v][0]}`}));
+const teamMake=und=>wordsMake(TEAM,3,und?(w,k)=>w.replace(k,'<u>'+k+'</u>'):null,k=>({h:`<big>${k}</big>`,say:`${k}, like ${TEAM[k][0]}`}));
+/* Ways to make v from three numbers, like 2 + 3 + 4. */
+const three=v=>{const out=new Set();let n=0;while(out.size<3&&n++<400){const a=1+rnd(Math.min(9,v-2)),b=1+rnd(Math.min(9,v-a-1)),c=v-a-b;if(c>=1&&c<=9)out.add(`${a}+${b}+${c}`)}return[...out].map(h=>[h,'x'])};
+/* Two-digit sums with no regrouping, like 23 + 14. */
+const add2F=v=>range(11,v-11).filter(a=>a%10+(v-a)%10===v%10&&a%10>0&&(v-a)%10>0).map(a=>ex(a,'+',v-a));
 const mysteryMake=()=>grp(pick(range(2,9),3),v=>{
    const a=1+rnd(Math.min(9,18-v)),b=1+rnd(Math.min(9,18-v)),s=v+1+rnd(Math.min(9,18-v));
    return[[v,'b'],[`${a}+${box}=${a+v}`,'x'],[`${box}+${b}=${v+b}`,'x'],[`${s}−${box}=${s-v}`,'x']]});
@@ -399,8 +428,7 @@ const MATH=[
  {id:'mathmix',name:'Math mix',d:5,g:2,skill:'addition and subtraction',scene:'space',goal:'Same answer goes together',hint:0,cap:4,empty:2,make:()=>grp(pick(range(6,14),4),v=>[[v,'b'],...pick([...plus(v,3,1,10),...minus(v,3,20)],3)])}
 ];
 const SPELL=[
- {id:'letters',name:'First sounds',d:1,g:0,skill:'beginning sounds',scene:'meadow',goal:'Put words that start the same together',hint:1,cap:4,empty:2,make:()=>{const ks=pick(Object.keys(FIRST),3),cs=colors(3);
-   return{layers:ks.flatMap((k,i)=>pick(FIRST[k],4).map(([w,e])=>L(k,cs[i],pw(e,w),'p',w))),clues:ks.map((k,i)=>({h:`<big>${k}</big>`,c:cs[i],say:`${k}, like ${FIRST[k][0][0]}`}))}}},
+ {id:'letters',name:'First sounds',d:1,g:0,skill:'beginning sounds',scene:'meadow',goal:'Put words that start the same together',hint:1,cap:4,empty:2,make:firstMake},
  {id:'fam',name:'Word families',d:1,g:0,skill:'rhyming',scene:'candy',goal:'Put words that rhyme together',hint:1,cap:4,empty:2,make:()=>wordsMake(FAM,3,(w,f)=>w.slice(0,-f.length)+'<u>'+f+'</u>',f=>({h:'-'+f,say:`the ${f} family, like ${FAM[f][0]}`}))},
  {id:'abc',name:'ABC order',d:1,g:0,skill:'letter order',scene:'space',goal:'Put the letters in ABC order, first letter on the bottom',kind:'build',hint:1,cap:3,empty:2,make(){
    const s=rnd(15);return runsMake([0,1,2].map(j=>[...ABC.slice(s+3*j,s+3*j+3)]),'b',w=>({h:`${w[0]} to ${w[2]}`,say:`${w[0]} to ${w[2]}`}))}},
@@ -418,6 +446,72 @@ const SPELL=[
  {id:'sight2',name:'Sight words 2',d:4,g:1,skill:'sight words',scene:'snow',goal:'Spell each word, first letter on the bottom',kind:'build',hint:0,cap:4,empty:2,make:()=>spellMake(pickWords(SIGHT4,3),1,null)},
  {id:'spellstar',name:'Spelling star',d:5,g:2,skill:'spelling',scene:'sunset',goal:'Spell each picture. Tap a picture to hear it',kind:'build',hint:0,cap:4,empty:2,make(){const p=pickWords(P4,4);return spellMake(p.map(x=>x[0]),0,p.map(x=>x[1]))}}
 ];
+/* ---------- more levels, added Dec 2026 ---------- */
+MATH.push(
+ {id:'dots5',name:'Dots and tallies',d:1,g:0,skill:'counting',scene:'meadow',goal:'Put the same number together',hint:1,cap:3,empty:2,talk:t=>WORDS[t[0].tok],make:()=>grp(pick(range(1,5),3),v=>[[v,'b'],[dots(v),'g'],[tally(v),'g']])},
+ {id:'words10',name:'Number words',d:1,g:0,skill:'counting',scene:'sunset',goal:'Put the same number together',hint:1,cap:3,empty:2,talk:t=>WORDS[t[0].tok],make:()=>grp(pick(range(1,10),3),v=>[[v,'b'],[WORDS[v],'s'],[dots(v),'g']])},
+ {id:'onemore',name:'One more',d:1,g:0,skill:'addition',scene:'space',goal:'Match each sum to its answer',hint:1,cap:3,empty:2,make:()=>grp(pick(range(2,10),3),v=>[[v,'b'],[ex(v-1,'+',1),'m'],[ex(1,'+',v-1),'m']])},
+ {id:'oneless',name:'One less',d:1,g:0,skill:'subtraction',scene:'snow',goal:'Match each problem to its answer',hint:1,cap:3,empty:2,make:()=>grp(pick(range(1,9),3),v=>[[v,'b'],[ex(v+1,'−',1),'m'],[WORDS[v],'s']])},
+ {id:'countdown',name:'Count down',d:1,g:0,skill:'counting',scene:'space',goal:'Count down, biggest number on the bottom',hint:1,cap:3,empty:2,kind:'build',make(){
+   const s=9+rnd(4);return runsMake([0,1,2].map(j=>[s-3*j,s-3*j-1,s-3*j-2]),'b',w=>({h:`${w[0]} to ${w[2]}`,say:`${w[0]} down to ${w[2]}`}))}},
+ {id:'clock',name:'Tell time',d:2,g:1,skill:'time',scene:'meadow',goal:'Match each clock to its time',hint:1,cap:3,empty:2,talk:t=>`${WORDS[t[0].tok]} o’clock`,make:()=>grp(pick(range(1,12),3),v=>[[v,'b'],[clock(v,0),'g'],[`${WORDS[v]} o’clock`,'s']])},
+ {id:'teens',name:'Teen numbers',d:2,g:1,skill:'place value',scene:'ocean',goal:'Match the ten and the ones',hint:1,cap:3,empty:2,make:()=>grp(pick(range(11,19),3),v=>[[v,'b'],[blocks(1,v-10),'g'],[ex(10,'+',v-10),'m']])},
+ {id:'by10s',name:'Count by 10s',d:2,g:1,skill:'skip counting',scene:'candy',goal:'Count up by tens, smallest number on the bottom',hint:1,cap:3,empty:2,kind:'build',make(){
+   const o=rnd(10);return runsMake([0,1,2].map(j=>[1,2,3].map(k=>o+10*(3*j+k))),'b',w=>({h:`${w[0]} to ${w[2]}`,say:`${w[0]} to ${w[2]}, by tens`}))}},
+ {id:'make10',name:'Make 10',d:2,g:1,skill:'missing addend',scene:'sunset',goal:'Find how many more make 10',hint:1,cap:3,empty:2,make:()=>grp(pick(range(1,9),3),v=>[[v,'b'],[`${10-v}+${box}=10`,'x'],[frame(10-v),'g']])},
+ {id:'by2s',name:'Count by 2s',d:3,g:1,skill:'skip counting',scene:'meadow',goal:'Count up by twos, smallest number on the bottom',hint:1,cap:4,empty:2,kind:'build',make(){
+   const s=rnd(10);return runsMake([0,1,2].map(j=>[0,1,2,3].map(k=>s+8*j+2*k)),'b',w=>({h:`${w[0]} to ${w[3]}`,say:`${w[0]} to ${w[3]}, by twos`}))}},
+ {id:'by5s',name:'Count by 5s',d:3,g:1,skill:'skip counting',scene:'ocean',goal:'Count up by fives, smallest number on the bottom',hint:1,cap:4,empty:2,kind:'build',make(){
+   const s=5*rnd(5);return runsMake([0,1,2].map(j=>[0,1,2,3].map(k=>s+20*j+5*k)),'b',w=>({h:`${w[0]} to ${w[3]}`,say:`${w[0]} to ${w[3]}, by fives`}))}},
+ {id:'neardbl',name:'Near doubles',d:3,g:1,skill:'addition',scene:'candy',goal:'Match each sum to its answer',hint:1,cap:3,empty:2,make:()=>grp(pick([3,5,7,9,11,13,15,17],3),v=>[[v,'b'],[ex((v-1)/2,'+',(v+1)/2),'m'],[ex((v+1)/2,'+',(v-1)/2),'m']])},
+ {id:'halfpast',name:'Half past',d:3,g:1,skill:'time',scene:'snow',goal:'Match each clock to its time',hint:1,cap:3,empty:2,talk:t=>`half past ${WORDS[t[0].tok]}`,make:()=>grp(pick(range(1,12),3),v=>[[v,'b'],[clock(v,30),'g'],[`half past ${WORDS[v]}`,'s']])},
+ {id:'shapes2',name:'Shape sort 2',d:3,g:0,skill:'shapes',scene:'space',goal:'Put the same shapes together',hint:0,cap:4,empty:2,talk:t=>t[0].tok,make:()=>grp(pick(Object.keys(SHP),4),n=>[0,1,2,3].map(v=>[shape(n,v),'g']),n=>({h:n,say:n}))},
+ {id:'take20',name:'Take from 20',d:4,g:1,skill:'subtraction',scene:'sunset',goal:'Same answer goes together',hint:0,cap:4,empty:2,make:()=>grp(pick(range(3,11),3),v=>[[v,'b'],...minus(v,3,20)])},
+ {id:'three',name:'Three numbers',d:4,g:1,skill:'addition',scene:'meadow',goal:'Same answer goes together',hint:1,cap:4,empty:2,make:()=>grp(pick(range(7,15),3),v=>[[v,'b'],...three(v)])},
+ {id:'tens2',name:'Bigger tens and ones',d:4,g:1,skill:'place value',scene:'candy',goal:'Match the tens and ones',hint:0,cap:4,empty:2,make:()=>grp(pick(range(51,99).filter(v=>v%10),3),v=>{const t=Math.floor(v/10),o=v%10;return[[v,'b'],[blocks(t,o),'g'],[`<span class="two">${t} tens<br>${o} one${o>1?'s':''}</span>`,'g'],[ex(t*10,'+',o),'m']]})},
+ {id:'mysteryminus',name:'Missing minus',d:4,g:1,skill:'missing addend',scene:'ocean',goal:'Find the number that goes in the box',hint:0,cap:4,empty:2,make:()=>grp(pick(range(2,9),3),v=>[[v,'b'],...pick(range(v+1,v+10),3).map(s=>[`${s}−${box}=${s-v}`,'x'])])},
+ {id:'addtens',name:'Add tens',d:4,g:2,skill:'adding tens',scene:'space',goal:'Same answer goes together',hint:1,cap:4,empty:2,make:()=>grp(pick([40,50,60,70,80,90],3),v=>[[v,'b'],...pick(range(1,v/10-1),3).map(a=>[ex(10*a,'+',v-10*a),'m'])])},
+ {id:'taketens',name:'Take away tens',d:4,g:2,skill:'subtracting tens',scene:'snow',goal:'Same answer goes together',hint:1,cap:4,empty:2,make:()=>grp(pick([10,20,30,40,50,60,70],3),v=>[[v,'b'],...pick(range(v/10+1,10),3).map(a=>[ex(10*a,'−',10*a-v),'m'])])},
+ {id:'hundreds',name:'Hundreds',d:5,g:2,skill:'place value',scene:'sunset',goal:'Match the hundreds, tens and ones',hint:1,cap:3,empty:2,make:()=>grp(pick(range(111,999).filter(v=>v%10&&Math.floor(v/10)%10),3),v=>{const h=Math.floor(v/100),t=Math.floor(v/10)%10,o=v%10;
+   return[[v,'b'],[`<span class="two">${h} hundred${h>1?'s':''}<br>${t} ten${t>1?'s':''} ${o} one${o>1?'s':''}</span>`,'g'],[`${h}00+${t}0+${o}`,'x']]})},
+ {id:'add2d',name:'Add big numbers',d:5,g:2,skill:'two-digit addition',scene:'candy',goal:'Same answer goes together',hint:0,cap:4,empty:2,make:()=>grp(pick(range(33,99).filter(v=>add2F(v).length>=3),3),v=>[[v,'b'],...pick(add2F(v),3).map(h=>[h,'x'])])}
+);
+SPELL.push(
+ {id:'cats',name:'Sort the pictures',d:1,g:0,skill:'sorting words',scene:'meadow',goal:'Put things that belong together',hint:1,cap:4,empty:2,make:catsMake},
+ {id:'little',name:'Little words',d:1,g:0,skill:'spelling',scene:'candy',goal:'Spell each word, first letter on the bottom',kind:'build',hint:1,cap:2,empty:2,make:()=>spellMake(pickWords(LITTLE,3),1,null)},
+ {id:'caps',name:'Big and small letters',d:1,g:0,skill:'letters',scene:'ocean',goal:'Put the big letter, small letter and picture together',hint:1,cap:3,empty:2,make:()=>{const ks=pick(Object.keys(FIRST),3),cs=colors(3);
+   return{layers:ks.flatMap((k,i)=>{const [w,e]=pick(FIRST[k],1)[0];return[L(k,cs[i],k.toUpperCase(),'b'),L(k,cs[i],k,'b'),L(k,cs[i],pw(e,w),'p',w)]}),clues:ks.map((k,i)=>({h:`<big>${k.toUpperCase()}${k}</big>`,c:cs[i],say:k}))}}},
+ {id:'first2',name:'First sounds, no colors',d:2,g:0,skill:'beginning sounds',scene:'sunset',goal:'Put words that start the same together',hint:0,cap:4,empty:2,make:firstMake},
+ {id:'endings',name:'Last sounds',d:2,g:1,skill:'ending sounds',scene:'space',goal:'Put words that end the same together',hint:1,cap:4,empty:2,make:()=>wordsMake(END,3,(w,k)=>w.slice(0,2)+'<u>'+k+'</u>',k=>({h:`-<big>${k}</big>`,say:`ends with ${k}`}))},
+ {id:'fam2',name:'More word families',d:2,g:1,skill:'rhyming',scene:'snow',goal:'Put words that rhyme together',hint:1,cap:4,empty:2,make:()=>fam2Make(1)},
+ {id:'blends',name:'Blends',d:3,g:1,skill:'blends',scene:'meadow',goal:'Sort by the first two letters',hint:1,cap:4,empty:2,make:()=>blendMake(1)},
+ {id:'clap',name:'Clap the parts',d:3,g:1,skill:'syllables',scene:'candy',goal:'Clap each word. Sort by how many claps',hint:1,cap:4,empty:2,make:()=>{const cs=colors(3);
+   return{layers:[1,2,3].flatMap((n,i)=>pick(CLAP[n],4).map(([w,e])=>L(n,cs[i],pw(e,w),'p',w))),clues:[1,2,3].map((n,i)=>({h:`${n} clap${n>1?'s':''}`,c:cs[i],say:`${n} clap${n>1?'s':''}`}))}}},
+ {id:'fam2nc',name:'Rhyme time, no colors',d:3,g:1,skill:'rhyming',scene:'ocean',goal:'Put words that rhyme together',hint:0,cap:4,empty:2,make:()=>fam2Make(0)},
+ {id:'sightc2',name:'More sight words',d:3,g:1,skill:'sight words',scene:'sunset',goal:'Spell each word, first letter on the bottom',kind:'build',hint:1,cap:4,empty:2,make:()=>spellMake(pickWords(SIGHT4,3),1,null)},
+ {id:'cats2',name:'Picture groups, no colors',d:3,g:0,skill:'sorting words',scene:'space',goal:'Put things that belong together',hint:0,cap:4,empty:2,make:catsMake},
+ {id:'blendsnc',name:'Blends, no colors',d:4,g:1,skill:'blends',scene:'snow',goal:'Sort by the first two letters',hint:0,cap:4,empty:2,make:()=>blendMake(0)},
+ {id:'endblend',name:'Ending blends',d:4,g:1,skill:'blends',scene:'candy',goal:'Sort by the last two letters',hint:1,cap:4,empty:2,make:()=>wordsMake(ENDB,3,(w,k)=>w.slice(0,-2)+'<u>'+k+'</u>',k=>({h:`-<big>${k}</big>`,say:`ends with ${k}, like ${ENDB[k][0]}`}))},
+ {id:'magic',name:'Magic e',d:4,g:1,skill:'long vowels',scene:'meadow',goal:'Sort by the long vowel sound',hint:1,cap:4,empty:2,make:()=>magicMake(1)},
+ {id:'magicnc',name:'Magic e, no colors',d:4,g:2,skill:'long vowels',scene:'ocean',goal:'Sort by the long vowel sound',hint:0,cap:4,empty:2,make:()=>magicMake(0)},
+ {id:'teams',name:'Vowel teams',d:4,g:2,skill:'vowel teams',scene:'sunset',goal:'Sort by the two vowels that work together',hint:1,cap:4,empty:2,make:()=>teamMake(1)},
+ {id:'teamsnc',name:'Vowel teams, no colors',d:5,g:2,skill:'vowel teams',scene:'snow',goal:'Sort by the two vowels that work together',hint:0,cap:4,empty:2,make:()=>teamMake(0)},
+ {id:'spell5',name:'Five-letter words',d:5,g:2,skill:'spelling',scene:'candy',goal:'Spell each word, first letter on the bottom',kind:'build',hint:1,cap:5,empty:2,make(){const p=pickWords(P5,3);return spellMake(p.map(x=>x[0]),1,p.map(x=>x[1]))}},
+ {id:'sight5',name:'Big sight words',d:5,g:2,skill:'sight words',scene:'space',goal:'Spell each word, first letter on the bottom',kind:'build',hint:0,cap:5,empty:2,make:()=>spellMake(pickWords(SIGHT5,3),1,null)}
+);
+/* Play order: gentle to hard, kindergarten first, each world's super hard level last. */
+const ORDER={
+ m:['count5','dots5','shapes','count10','words10','onemore','oneless','add5','take5','countdown',
+    'add10','take','doubles','count20','clock','teens','by10s','make10',
+    'add10nc','tens','plusminus','skip','by2s','by5s','count120','mysteryc','add20c','neardbl','halfpast','shapes2',
+    'mystery','add20','take20','three','tens2','mysteryminus',
+    'addtens','taketens','hundreds','add2d','mathmix'],
+ s:['letters','cats','little','fam','caps','abc','first2',
+    'vow','spell','picspell','sightc','endings','fam2',
+    'famnc','spellpics','sight','digc','blends','clap','fam2nc','sightc2','cats2',
+    'vownc','digraph','spell4','sight2','blendsnc','endblend','magic',
+    'magicnc','teams','teamsnc','spell5','sight5','spellstar']};
+MATH.sort((a,b)=>ORDER.m.indexOf(a.id)-ORDER.m.indexOf(b.id));SPELL.sort((a,b)=>ORDER.s.indexOf(a.id)-ORDER.s.indexOf(b.id));
 const WORLDS={m:{name:'Math Island',list:MATH,color:'#ff9f1c',scene:'sunset'},s:{name:'Spelling Sky',list:SPELL,color:'#ff5fa8',scene:'meadow'}};
 MATH.forEach((l,i)=>{l.w='m';l.i=i});SPELL.forEach((l,i)=>{l.w='s';l.i=i});
 const ALL=[...MATH,...SPELL];
@@ -795,7 +889,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&G&&!G.over
 renderMap();
 if(S.grade==null)gp.hidden=false;
 if('serviceWorker' in navigator&&location.protocol==='https:'&&window.top===window.self){navigator.serviceWorker.register('sw.js').catch(()=>{})}
-if(location.hash==='#test')window.PL={MATH,SPELL,ALL,gen,solve,RULE,won,start,tap,showHint,recommend,isUnlocked,logPlay,checkRescue,goalMoves,S,get G(){return G},get lv(){return lv}};
+if(location.hash==='#test')window.PL={MATH,SPELL,ALL,gen,solve,RULE,won,start,tap,showHint,recommend,isUnlocked,logPlay,checkRescue,goalMoves,ORDER,S,get G(){return G},get lv(){return lv}};
 }
 </script>
 </body>
