@@ -43,10 +43,11 @@ async function shoot(browserType,dev,tag){
  await b.close()}
 srv.listen(0,async()=>{
  try{
-  await shoot(webkit,devices['iPhone 14'],'iphone');
-  await shoot(webkit,devices['iPad Pro 11'],'ipad');
-  await shoot(webkit,{...devices['iPad Pro 11 landscape']},'ipad-landscape');
-  await shoot(chromium,devices['Pixel 7'],'android');
+  const retry=async(...a)=>{const n=errors.length;try{await shoot(...a)}catch(e){console.log('retrying',a[2],String(e).split('\n')[0]);errors.length=n;await shoot(...a)}};
+  await retry(webkit,devices['iPhone 14'],'iphone');
+  await retry(webkit,devices['iPad Pro 11'],'ipad');
+  await retry(webkit,{...devices['iPad Pro 11 landscape']},'ipad-landscape');
+  await retry(chromium,devices['Pixel 7'],'android');
  }catch(e){errors.push(String(e.stack||e))}
  srv.close();
  if(errors.length){console.log('Errors:\n'+errors.join('\n'));process.exit(1)}

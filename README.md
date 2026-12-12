@@ -108,7 +108,7 @@ Difficulty: 💧 Easy · 💧💧💧 Medium · 💧💧💧💧 Hard · 💧�
 <img src="docs/screenshots/ipad-play-digraph.png" width="32%"> <img src="docs/screenshots/ipad-pour.png" width="32%"> <img src="docs/screenshots/ipad-grownups.png" width="32%">
 </details>
 
-Screenshots are taken automatically in Safari's engine (WebKit) at iPhone and iPad sizes on every push.
+Screenshots are taken in Safari's engine (WebKit) at iPhone and iPad sizes by the Screenshots workflow in GitHub Actions.
 
 ## For grown-ups
 
