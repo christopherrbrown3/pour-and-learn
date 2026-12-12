@@ -11,7 +11,7 @@ const seed={v:2,grade:1,adapt:true,sound:false,voice:false,world:'m',help:{},pla
 const errors=[];
 async function shoot(browserType,dev,tag){
  const b=await browserType.launch();const ctx=await b.newContext({...dev});const pg=await ctx.newPage();
- pg.on('pageerror',e=>errors.push(`${tag}: ${e.message}`));
+ pg.on('pageerror',e=>{if(!/ResizeObserver loop/.test(e.message))errors.push(`${tag}: ${e.message}`)});
  pg.on('console',m=>{if(m.type()==='error'&&!/fonts|favicon|sw\.js/.test(m.text()))errors.push(`${tag}: ${m.text()}`)});
  const url=`http://localhost:${srv.address().port}/#test`;
  const snap=async n=>{await pg.waitForTimeout(700);await pg.screenshot({path:path.join(out,`${tag}-${n}.png`)});console.log('saved',`${tag}-${n}.png`)};

@@ -842,7 +842,7 @@ function fit(){
   if(!best||score>best.score+.5)best={score,per,gap,tw,lh}}
  const s=board.style;s.setProperty('--tw',best.tw+'px');s.setProperty('--lh',best.lh+'px');s.setProperty('--gap',best.gap+'px');s.setProperty('--cap',cap);s.setProperty('--fs',Math.min(best.tw*.36,best.lh*.56)+'px');
  rows.style.maxWidth=(best.per*best.tw+(best.per-1)*best.gap+2)+'px'}
-if(window.ResizeObserver){const ro=new ResizeObserver(()=>fit());ro.observe(board)}
+if(window.ResizeObserver){const ro=new ResizeObserver(()=>requestAnimationFrame(fit));ro.observe(board)}
 window.addEventListener('resize',fit);
 
 /* ---------- events ---------- */
