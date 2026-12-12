@@ -282,7 +282,7 @@ button:disabled{opacity:.45}
   <div class="card sheet" role="dialog" aria-labelledby="setT">
     <h2 id="setT">Grown-ups</h2>
     <div class="tg"><span>Grade<small>Opens the levels for this grade</small></span><div class="seg" id="oGrade"><button data-g="0">K</button><button data-g="1">1st</button><button data-g="2">2nd</button></div></div>
-    <label class="tg"><span>Adjust to my child<small>Turns on helper mode after a hard time and steps up after easy wins</small></span><input type="checkbox" id="oAdapt"></label>
+    <label class="tg"><span>Adjust to my child<small>Makes puzzles easier after a hard time and steps back up after easy wins</small></span><input type="checkbox" id="oAdapt"></label>
     <label class="tg"><span>Sound effects</span><input type="checkbox" id="oSnd"></label>
     <label class="tg"><span>Read words out loud</span><input type="checkbox" id="oVoice"></label>
     <label class="tg"><span>Unlock every level</span><input type="checkbox" id="oAll"></label>
@@ -360,6 +360,14 @@ function spellMake(words,showWord,pics){const cs=colors(words.length);
   clues:words.map((w,i)=>({h:(pics?`<span class="pic">${pics[i]}</span>`:'')+(showWord?`<span>${w}</span>`:''),c:cs[i],say:w}))}}
 const wordsMake=(dict,n,und,clue)=>{const ks=pick(Object.keys(dict),n);return grp(ks,k=>pick(dict[k],4).map(w=>[und?und(w,k):w,'w',w]),clue)};
 
+const mysteryMake=()=>grp(pick(range(2,9),3),v=>{
+   const a=1+rnd(Math.min(9,18-v)),b=1+rnd(Math.min(9,18-v)),s=v+1+rnd(Math.min(9,18-v));
+   return[[v,'b'],[`${a}+${box}=${a+v}`,'x'],[`${box}+${b}=${v+b}`,'x'],[`${s}−${box}=${s-v}`,'x']]});
+/* Three runs of numbers or letters to stack in order, one color per run. */
+function runsMake(tg,sz,clue){const cs=colors(tg.length);
+ return{targets:tg,layers:tg.flatMap((w,i)=>w.map(v=>L(v,cs[i],v,sz))),clues:tg.map((w,i)=>({...clue(w),c:cs[i]}))}}
+const ABC='abcdefghijklmnopqrstuvwxyz';
+
 /* ---------- levels ----------
    g = grade band (0 = kindergarten, 1 = 1st grade, 2 = 2nd grade), d = difficulty 1 to 5,
    skill = what the level practises, for grown-ups and for adaptive play. */
@@ -367,8 +375,13 @@ const MATH=[
  {id:'count5',name:'Count to 5',d:1,g:0,skill:'counting',scene:'ocean',goal:'Put the same number together',hint:1,cap:4,empty:2,talk:t=>WORDS[t[0].tok],make:()=>grp(pick(range(1,5),3),v=>[[v,'b'],[dots(v),'g'],[WORDS[v],'s'],[tally(v),'g']])},
  {id:'shapes',name:'Shape sort',d:1,g:0,skill:'shapes',scene:'meadow',goal:'Put the same shapes together',hint:1,cap:4,empty:2,talk:t=>t[0].tok,make:()=>grp(pick(Object.keys(SHP),3),n=>[0,1,2,3].map(v=>[shape(n,v),'g']),n=>({h:n,say:n}))},
  {id:'count10',name:'Count to 10',d:1,g:0,skill:'counting',scene:'candy',goal:'Put the same number together',hint:1,cap:3,empty:2,talk:t=>WORDS[t[0].tok],make:()=>grp(pick(range(6,10),4),v=>[[v,'b'],[WORDS[v],'s'],[frame(v),'g']])},
+ {id:'add5',name:'Add to 5',d:1,g:0,skill:'addition',scene:'meadow',goal:'Match each sum to its answer',hint:1,cap:3,empty:2,make:()=>grp(pick(range(3,5),3),v=>[[v,'b'],...plus(v,2)])},
+ {id:'take5',name:'Take from 5',d:1,g:0,skill:'subtraction',scene:'ocean',goal:'Match each problem to its answer',hint:1,cap:3,empty:2,make:()=>grp(pick(range(1,3),3),v=>[[v,'b'],...minus(v,2,5)])},
  {id:'add10',name:'Add to 10',d:2,g:1,skill:'addition',scene:'space',goal:'Match each sum to its answer',hint:1,cap:4,empty:2,make:()=>grp(pick(range(4,10),3),v=>[[v,'b'],...plus(v,3)])},
  {id:'take',name:'Take away',d:2,g:1,skill:'subtraction',scene:'snow',goal:'Match each problem to its answer',hint:1,cap:4,empty:2,make:()=>grp(pick(range(1,6),3),v=>[[v,'b'],...minus(v,3)])},
+ {id:'doubles',name:'Doubles',d:2,g:1,skill:'addition',scene:'candy',goal:'Match each double to its answer',hint:1,cap:3,empty:2,make:()=>grp(pick([2,4,6,8,10],3),v=>[[v,'b'],[ex(v/2,'+',v/2),'m'],[frame(v),'g']])},
+ {id:'count20',name:'Count to 20',d:2,g:1,skill:'counting',scene:'sunset',goal:'Count up, smallest number on the bottom',hint:1,cap:3,empty:2,kind:'build',make(){
+   const s=1+rnd(12);return runsMake([0,1,2].map(j=>range(s+3*j,s+3*j+2)),'b',w=>({h:`${w[0]} to ${w[2]}`,say:`${w[0]} to ${w[2]}`}))}},
  {id:'add10nc',name:'Add, no colors',d:3,g:1,skill:'addition',scene:'sunset',goal:'Same answer goes together',hint:0,cap:4,empty:2,make:()=>grp(pick(range(4,10),3),v=>[[v,'b'],...plus(v,3)])},
  {id:'tens',name:'Tens and ones',d:3,g:1,skill:'place value',scene:'ocean',goal:'Match the tens and ones',hint:1,cap:4,empty:2,make:()=>grp(pick(range(11,49).filter(v=>v%10),3),v=>{const t=Math.floor(v/10),o=v%10;return[[v,'b'],[blocks(t,o),'g'],[`<span class="two">${t} ten${t>1?'s':''}<br>${o} one${o>1?'s':''}</span>`,'g'],[ex(t*10,'+',o),'m']]})},
  {id:'plusminus',name:'Plus and minus',d:3,g:1,skill:'addition and subtraction',scene:'meadow',goal:'Same answer goes together',hint:0,cap:4,empty:2,make:()=>grp(pick(range(3,8),3),v=>[[v,'b'],...plus(v,2),...minus(v,1)])},
@@ -379,9 +392,9 @@ const MATH=[
  {id:'count120',name:'Count to 120',d:3,g:1,skill:'counting',scene:'candy',goal:'Count up by ones, smallest number on the bottom',hint:1,cap:4,empty:2,kind:'build',make(){
    const s=90+rnd(17),tg=[0,1,2].map(j=>range(s+4*j,s+4*j+3)),cs=colors(3);
    return{targets:tg,layers:tg.flatMap((w,i)=>w.map(v=>L(v,cs[i],v,'m'))),clues:tg.map((w,i)=>({h:`${w[0]} to ${w[3]}`,c:cs[i],say:`${w[0]} to ${w[3]}`}))}}},
- {id:'mystery',name:'Mystery number',d:4,g:1,skill:'missing addend',scene:'snow',goal:'Find the number that goes in the box',hint:0,cap:4,empty:2,make:()=>grp(pick(range(2,9),3),v=>{
-   const a=1+rnd(Math.min(9,18-v)),b=1+rnd(Math.min(9,18-v)),s=v+1+rnd(Math.min(9,18-v));
-   return[[v,'b'],[`${a}+${box}=${a+v}`,'x'],[`${box}+${b}=${v+b}`,'x'],[`${s}−${box}=${s-v}`,'x']]})},
+ {id:'mysteryc',name:'Find the box',d:3,g:1,skill:'missing addend',scene:'meadow',goal:'Find the number that goes in the box',hint:1,cap:4,empty:2,make:mysteryMake},
+ {id:'add20c',name:'Bigger sums',d:3,g:1,skill:'addition',scene:'ocean',goal:'Same answer goes together',hint:1,cap:4,empty:2,make:()=>grp(pick(range(11,18),3),v=>[[v,'b'],...plus(v,3,2,10)])},
+ {id:'mystery',name:'Mystery number',d:4,g:1,skill:'missing addend',scene:'snow',goal:'Find the number that goes in the box',hint:0,cap:4,empty:2,make:mysteryMake},
  {id:'add20',name:'Add to 20',d:4,g:1,skill:'addition',scene:'sunset',goal:'Same answer goes together',hint:0,cap:4,empty:2,make:()=>grp(pick(range(11,18),3),v=>[[v,'b'],...plus(v,3,2,10)])},
  {id:'mathmix',name:'Math mix',d:5,g:2,skill:'addition and subtraction',scene:'space',goal:'Same answer goes together',hint:0,cap:4,empty:2,make:()=>grp(pick(range(6,14),4),v=>[[v,'b'],...pick([...plus(v,3,1,10),...minus(v,3,20)],3)])}
 ];
@@ -389,12 +402,17 @@ const SPELL=[
  {id:'letters',name:'First sounds',d:1,g:0,skill:'beginning sounds',scene:'meadow',goal:'Put words that start the same together',hint:1,cap:4,empty:2,make:()=>{const ks=pick(Object.keys(FIRST),3),cs=colors(3);
    return{layers:ks.flatMap((k,i)=>pick(FIRST[k],4).map(([w,e])=>L(k,cs[i],pw(e,w),'p',w))),clues:ks.map((k,i)=>({h:`<big>${k}</big>`,c:cs[i],say:`${k}, like ${FIRST[k][0][0]}`}))}}},
  {id:'fam',name:'Word families',d:1,g:0,skill:'rhyming',scene:'candy',goal:'Put words that rhyme together',hint:1,cap:4,empty:2,make:()=>wordsMake(FAM,3,(w,f)=>w.slice(0,-f.length)+'<u>'+f+'</u>',f=>({h:'-'+f,say:`the ${f} family, like ${FAM[f][0]}`}))},
+ {id:'abc',name:'ABC order',d:1,g:0,skill:'letter order',scene:'space',goal:'Put the letters in ABC order, first letter on the bottom',kind:'build',hint:1,cap:3,empty:2,make(){
+   const s=rnd(15);return runsMake([0,1,2].map(j=>[...ABC.slice(s+3*j,s+3*j+3)]),'b',w=>({h:`${w[0]} to ${w[2]}`,say:`${w[0]} to ${w[2]}`}))}},
  {id:'vow',name:'Short vowels',d:2,g:1,skill:'short vowels',scene:'ocean',goal:'Sort by the middle sound',hint:1,cap:4,empty:2,make:()=>wordsMake(VOW,3,(w,v)=>w.replace(v,'<u>'+v+'</u>'),v=>({h:`<big>${v}</big> as in ${VKEY[v]}`,say:`short ${v}, as in ${VKEY[v]}`}))},
  {id:'spell',name:'Spell it',d:2,g:1,skill:'spelling',scene:'meadow',goal:'Spell each word, first letter on the bottom',kind:'build',hint:1,cap:3,empty:2,make(){const p=pickWords(P3,3);return spellMake(p.map(x=>x[0]),1,p.map(x=>x[1]))}},
+ {id:'picspell',name:'Picture spelling',d:2,g:1,skill:'spelling',scene:'candy',goal:'Spell each picture, first letter on the bottom. Tap a picture to hear it',kind:'build',hint:1,cap:3,empty:2,make(){const p=pickWords(P3,3);return spellMake(p.map(x=>x[0]),0,p.map(x=>x[1]))}},
+ {id:'sightc',name:'First sight words',d:2,g:1,skill:'sight words',scene:'sunset',goal:'Spell each word, first letter on the bottom',kind:'build',hint:1,cap:3,empty:2,make:()=>spellMake(pickWords(SIGHT3,3),1,null)},
  {id:'famnc',name:'Families, no colors',d:3,g:1,skill:'rhyming',scene:'sunset',goal:'Put words that rhyme together',hint:0,cap:4,empty:2,make:()=>wordsMake(FAM,3,null,f=>({h:'-'+f,say:`the ${f} family, like ${FAM[f][0]}`}))},
  {id:'spellpics',name:'Spell the pictures',d:3,g:1,skill:'spelling',scene:'snow',goal:'Spell each picture. Tap a picture to hear it',kind:'build',hint:0,cap:3,empty:2,make(){const p=pickWords(P3,4);return spellMake(p.map(x=>x[0]),0,p.map(x=>x[1]))}},
  {id:'sight',name:'Sight words',d:3,g:1,skill:'sight words',scene:'space',goal:'Spell each word, first letter on the bottom',kind:'build',hint:0,cap:3,empty:2,make:()=>spellMake(pickWords(SIGHT3,3),1,null)},
- {id:'vownc',name:'Vowels, no colors',d:3,g:1,skill:'short vowels',scene:'candy',goal:'Sort by the middle sound',hint:0,cap:4,empty:2,make:()=>wordsMake(VOW,4,null,v=>({h:`<big>${v}</big> as in ${VKEY[v]}`,say:`short ${v}, as in ${VKEY[v]}`}))},
+ {id:'digc',name:'Two-letter sounds',d:3,g:1,skill:'digraphs',scene:'meadow',goal:'Sort by the sound the two letters make',hint:1,cap:4,empty:2,make:()=>wordsMake(DIG,3,(w,k)=>w.replace(k,'<u>'+k+'</u>'),k=>({h:`<big>${k}</big>`,say:`${k}, like ${DIG[k][0]}`}))},
+ {id:'vownc',name:'Vowels, no colors',d:4,g:1,skill:'short vowels',scene:'candy',goal:'Sort by the middle sound',hint:0,cap:4,empty:2,make:()=>wordsMake(VOW,4,null,v=>({h:`<big>${v}</big> as in ${VKEY[v]}`,say:`short ${v}, as in ${VKEY[v]}`}))},
  {id:'digraph',name:'sh, ch and th',d:4,g:1,skill:'digraphs',scene:'ocean',goal:'Sort by the sound the two letters make',hint:0,cap:4,empty:2,make:()=>wordsMake(DIG,3,(w,k)=>w.replace(k,'<u>'+k+'</u>'),k=>({h:`<big>${k}</big>`,say:`${k}, like ${DIG[k][0]}`}))},
  {id:'spell4',name:'Bigger words',d:4,g:1,skill:'spelling',scene:'meadow',goal:'Spell each word, first letter on the bottom',kind:'build',hint:1,cap:4,empty:2,make(){const p=pickWords(P4,3);return spellMake(p.map(x=>x[0]),1,p.map(x=>x[1]))}},
  {id:'sight2',name:'Sight words 2',d:4,g:1,skill:'sight words',scene:'snow',goal:'Spell each word, first letter on the bottom',kind:'build',hint:0,cap:4,empty:2,make:()=>spellMake(pickWords(SIGHT4,3),1,null)},
@@ -441,24 +459,37 @@ function solve(ts,cap,kind,tg,limit=70000){
      nx.push([ns,ff])}}}
   fr=nx}
  return{d:-1}}
-function gen(l,extra=0){const kind=kindOf(l);let best=null;const empty=l.empty+extra,tries=kind==='build'?900:150;
+/* How many moves a puzzle should take: more for harder levels, fewer when the game is easing off.
+   ease 0 is the level as designed. ease 1 shows colors, adds an empty tube and aims for 2 fewer moves.
+   ease 2 also takes away one group or word. */
+const goalMoves=(l,nf,n,ease)=>Math.max(nf,(kindOf(l)==='build'?n+l.d-5:nf+1+l.d)-(ease?2:0));
+/* Takes one group (or one word) out of a deal, for the easiest setting. Groups are told apart by color. */
+function dropOne(r){const cs=[...new Set(r.layers.map(x=>x.c))];if(cs.length<=2)return r;const c=cs[rnd(cs.length)];
+ const gone=r.layers.filter(x=>x.c===c).map(x=>String(x.tok)).sort().join('|');
+ return{...r,layers:r.layers.filter(x=>x.c!==c),clues:(r.clues||[]).filter(x=>x.c!==c),targets:r.targets&&r.targets.filter(w=>w.map(String).sort().join('|')!==gone)}}
+/* Deals a puzzle that can be solved and is not already solved, picking the deal whose fewest moves
+   is closest to goalMoves. more adds empty tubes when no deal can be solved. */
+function gen(l,ease=0,more=0){const kind=kindOf(l);let best=null,bd=1e9;const empty=l.empty+(ease?1:0)+more,tries=kind==='build'?900:150,t0=Date.now();
  for(let i=0;i<tries;i++){
-  const r=l.make(),lay=shuffle(r.layers),nf=lay.length/l.cap,tubes=[];
+  const r=ease>=2?dropOne(l.make()):l.make(),lay=shuffle(r.layers),nf=lay.length/l.cap,tubes=[];
   for(let j=0;j<nf;j++)tubes.push(lay.slice(j*l.cap,(j+1)*l.cap));
   for(let j=0;j<empty;j++)tubes.push([]);
   const toks=tubes.map(t=>t.map(x=>x.tok));
   if(toks.some(t=>t.length&&RULE[kind].done(t,l.cap,r.targets)))continue;
   const s=solve(toks,l.cap,kind,r.targets);if(!s||s.d<1)continue;
-  const c={targets:r.targets,clues:r.clues||[],tubes,opt:s.d,kind};if(s.d>=nf+2)return c;if(!best||s.d>best.opt)best=c}
- return best||(extra<2?gen(l,extra+1):null)}
+  const goal=goalMoves(l,nf,lay.length,ease),dist=Math.abs(s.d-goal)+(s.d>goal?.5:0);
+  const c={targets:r.targets,clues:r.clues||[],tubes,opt:s.d,kind,ease};
+  if(dist<bd){best=c;bd=dist}
+  if(bd<=1||(best&&Date.now()-t0>900))break}
+ return best||(more<2?gen(l,ease,more+1):null)}
 
 /* ---------- saved progress ----------
    S.plays keeps a short record of each finished or abandoned puzzle (level, skill, grade, moves,
    best possible moves, undos, restarts, hints, seconds, stars, helper mode) for adaptive play. */
 const KEY='pourlearn-v2',VER=2;
-let S={v:VER,stars:{},best:{},unlockAll:false,sound:true,voice:true,world:'m',cur:null,grade:null,adapt:true,help:{},plays:[]};
+let S={v:VER,stars:{},best:{},unlockAll:false,sound:true,voice:true,world:'m',cur:null,grade:null,adapt:true,help:{},ease:null,plays:[]};
 function loadSave(){
- try{const raw=localStorage.getItem(KEY);if(raw){const o=JSON.parse(raw);if(o&&typeof o==='object'){Object.assign(S,o);S.help=S.help||{};S.plays=Array.isArray(S.plays)?S.plays:[];return}}}catch(e){}
+ try{const raw=localStorage.getItem(KEY);if(raw){const o=JSON.parse(raw);if(o&&typeof o==='object'){Object.assign(S,o);S.help=S.help||{};S.plays=Array.isArray(S.plays)?S.plays:[];fixEase();return}}}catch(e){}
  try{ /* carry over stars and the sound setting from the first version of the game */
   const old=JSON.parse(localStorage.getItem('pourlearn-stars')||'{}')||{};
   const MAP={m0:'count5',m1:'count10',m2:'add10',m3:'add10nc',m4:'take',m5:'plusminus',m6:'add20',m7:'skip',s0:'fam',s1:'famnc',s2:'vow',s3:'vownc',s4:'spell',s5:'spellpics',s6:'sight'};
@@ -466,7 +497,14 @@ function loadSave(){
   if(any)S.grade=1;
   if(localStorage.getItem('pourlearn-snd')==='0'){S.sound=false;S.voice=false}
  }catch(e){}
- save()}
+ fixEase();save()}
+/* S.ease holds how much each world is easing off (0 to 2). Saves from before this version had
+   helper mode per level instead: a world with helper mode on starts one step easier. */
+function fixEase(){if(S.ease&&typeof S.ease==='object'){S.ease={m:clampE(S.ease.m),s:clampE(S.ease.s)};return}
+ const on=w=>Object.keys(S.help||{}).some(id=>{const l=byId(id);return l&&l.w===w});
+ S.ease={m:on('m')?1:startEase(),s:on('s')?1:startEase()};S.help={}}
+const clampE=e=>Math.max(0,Math.min(2,+e||0));
+const startEase=()=>S.grade===0?1:0;
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 loadSave();
 function isUnlocked(l){if(S.unlockAll||l.i===0)return true;const list=WORLDS[l.w].list;
@@ -476,24 +514,25 @@ function gradeOpen(l){if(S.grade==null)return false;const list=WORLDS[l.w].list,
 
 /* ---------- adaptive play ----------
    A clean win: 3 stars, no hint, at most 1 undo, no restart.
-   A hard time: 1 star, a hint, 4 or more undos, a restart, or leaving after 6 or more moves.
-   Two hard times in a row on a level turn on helper mode for it (colors shown and an extra empty tube).
-   A clean win in helper mode turns it off again. Play next steps up after clean wins and repeats or
-   steps back after hard times. */
-const isClean=p=>p.won&&p.stars===3&&!p.hints&&p.undos<=1&&!p.restarts;
-const isHard=p=>!p.won?p.moves>=6:(p.stars===1||p.hints>0||p.undos>=4||p.restarts>0);
+   A hard time: 1 star, a hint, 4 or more undos, a restart, help given during the puzzle, or leaving
+   after 6 or more moves.
+   Each world (Math Island, Spelling Sky) keeps its own ease, 0 to 2. A hard time makes every puzzle
+   in that world one step easier from the next deal on, whichever level comes next. Two clean wins in a
+   row step it back toward the level as designed.
+   During a puzzle, lots of wrong pours, undos, a restart or many extra moves bring in help right away:
+   colors come on and an extra empty tube appears. */
+const isClean=p=>p.won&&p.stars===3&&!p.hints&&p.undos<=1&&!p.restarts&&!p.rescued;
+const isHard=p=>!p.won?p.moves>=6:(p.stars===1||p.hints>0||p.undos>=4||p.restarts>0||!!p.rescued);
 function logPlay(p){S.plays.push(p);if(S.plays.length>300)S.plays.splice(0,S.plays.length-300);
- if(!S.adapt)return;const id=p.id,mine=S.plays.filter(x=>x.id===id).slice(-2);
- if(S.help[id]&&isClean(p))delete S.help[id];
- else if(!S.help[id]&&mine.length===2&&mine.every(isHard))S.help[id]=1}
+ if(!S.adapt)return;const w=p.w,e=S.ease[w]||0;
+ if(isHard(p))S.ease[w]=Math.min(2,e+1);
+ else if(isClean(p)){const two=S.plays.filter(x=>x.w===w).slice(-2);if(two.length===2&&two.every(isClean))S.ease[w]=Math.max(0,e-1)}}
+const easeNow=w=>S.adapt?(S.ease[w]||0):0;
 function recommend(w){const list=WORLDS[w].list;
  if(S.cur){const c=byId(S.cur.id);if(c&&c.w===w)return{l:c,why:'Keep going'}}
  const last=S.plays.filter(p=>p.w===w).slice(-1)[0];
  if(S.adapt&&last){const l=byId(last.id);
-  if(l&&isHard(last)&&!(S.stars[l.id]>=2)){
-   if(S.help[l.id])return{l,why:'Try it again with helper mode'};
-   const prev=list[l.i-1];if(prev&&isHard(last)&&S.plays.filter(p=>p.id===l.id).slice(-3).filter(isHard).length>=3)return{l:prev,why:'A quick warm up'};
-   return{l,why:'Try it again'}}
+  if(l&&isHard(last)&&!(S.stars[l.id]>=2))return{l,why:'Try it again, a little easier'};
   if(l&&isClean(last)){const nx=list.slice(l.i+1).find(x=>!(S.stars[x.id]>=3));if(nx&&isUnlocked(nx))return{l:nx,why:'You’re ready for this one'}}}
  const open=list.filter(isUnlocked);
  const nx=open.find(x=>!S.stars[x.id])||open.find(x=>S.stars[x.id]<3)||open[open.length-1];
@@ -572,38 +611,46 @@ function renderMap(){
  document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-selected',t.dataset.w===w));
  rec=recommend(w);
  $('#playnext').innerHTML=`<span class="pg">${PLAY}</span><b>Play</b><span class="sr">${rec.l.name}. ${rec.why}</span>`;
- $('#lvls').innerHTML=W.list.map(l=>{const open=isUnlocked(l),s=S.stars[l.id]||0,cont=S.cur&&S.cur.id===l.id,help=S.adapt&&S.help[l.id];
-  return `<button class="lv${open?'':' lock'}${rec&&rec.l.id===l.id?' next':''}" data-id="${l.id}" style="--wc:${W.color}" aria-label="Level ${l.i+1}, ${l.name}${open?'':', locked'}${cont?', in progress':''}${help?', helper on':''}">${diffMini(l.d)}<span class="n">${open?l.i+1:LOCK}</span><span class="t">${l.name}</span>${starStr(s)}</button>`}).join('')}
+ $('#lvls').innerHTML=W.list.map(l=>{const open=isUnlocked(l),s=S.stars[l.id]||0,cont=S.cur&&S.cur.id===l.id;
+  return `<button class="lv${open?'':' lock'}${rec&&rec.l.id===l.id?' next':''}" data-id="${l.id}" style="--wc:${W.color}" aria-label="Level ${l.i+1}, ${l.name}${open?'':', locked'}${cont?', in progress':''}">${diffMini(l.d)}<span class="n">${open?l.i+1:LOCK}</span><span class="t">${l.name}</span>${starStr(s)}</button>`}).join('')}
 function toast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),2200)}
 
 /* ---------- game ---------- */
 let G=null,lv=null,busy=false,bubT=0,peekT=0;
-const helped=()=>!!(S.adapt&&lv&&S.help[lv.id]);
 const showColors=()=>!!(lv.hint||G.helped);
 function bubble(text,mood,ms){const b=$('#bub'),m=$('#pmsc .splash');b.textContent=text;b.className='bubble-t'+(mood?' '+mood:'');
  if(m){m.classList.remove('cheer','oops');void m.offsetWidth;if(mood==='good')m.classList.add('cheer');if(mood==='oops')m.classList.add('oops')}
  clearTimeout(bubT);if(ms)bubT=setTimeout(()=>bubble(goalText()),ms)}
-const goalText=()=>G&&G.helped&&!lv.hint?lv.goal+'. Helper colors are on.':lv.goal;
+const goalText=()=>lv.goal;
 const secsNow=()=>Math.round((G.secs||0)+(Date.now()-G.t0)/1000);
-function persist(){if(!G)return;S.cur=G.over?null:{id:lv.id,tubes:G.tubes,init:G.init,hist:G.hist.slice(-40),moves:G.moves,opt:G.opt,targets:G.targets,clues:G.clues,kind:G.kind,hints:G.hints,undos:G.undos,restarts:G.restarts,secs:secsNow(),helped:G.helped};save()}
+function persist(){if(!G)return;S.cur=G.over?null:{id:lv.id,tubes:G.tubes,init:G.init,hist:G.hist.slice(-40),moves:G.moves,opt:G.opt,targets:G.targets,clues:G.clues,kind:G.kind,hints:G.hints,undos:G.undos,restarts:G.restarts,secs:secsNow(),helped:G.helped,ease:G.ease,rescued:G.rescued,bad:G.bad};save()}
 function validSaved(c,l){try{const n=c.tubes.reduce((a,t)=>a+t.length,0);return c.kind===kindOf(l)&&c.tubes.length&&n%l.cap===0&&n>0&&c.tubes.every(t=>t.length<=l.cap&&t.every(x=>x&&x.h!=null&&PAL[x.c]))&&c.init&&c.init.length===c.tubes.length}catch(e){return false}}
-function leaveLog(){if(G&&!G.over&&G.moves>0){logPlay({id:lv.id,w:lv.w,skill:lv.skill,g:lv.g,d:lv.d,t:Date.now(),won:false,moves:G.moves,opt:G.opt,undos:G.undos,restarts:G.restarts,hints:G.hints,secs:secsNow(),stars:0,helped:G.helped});save()}}
+function leaveLog(){if(G&&!G.over&&G.moves>0){logPlay({id:lv.id,w:lv.w,skill:lv.skill,g:lv.g,d:lv.d,t:Date.now(),won:false,moves:G.moves,opt:G.opt,undos:G.undos,restarts:G.restarts,hints:G.hints,secs:secsNow(),stars:0,helped:G.helped,ease:G.ease,rescued:G.rescued});save()}}
 function start(id,fresh){
  const l=byId(id);if(!l)return;
  if(G&&lv&&fresh)leaveLog();
  lv=l;
- if(!fresh&&S.cur&&S.cur.id===id&&validSaved(S.cur,lv)){const c=S.cur;G={tubes:c.tubes,init:c.init,hist:c.hist||[],moves:c.moves||0,opt:c.opt,targets:c.targets,clues:c.clues||[],kind:c.kind,hints:c.hints||0,undos:c.undos||0,restarts:c.restarts||0,secs:c.secs||0,helped:!!c.helped};
+ if(!fresh&&S.cur&&S.cur.id===id&&validSaved(S.cur,lv)){const c=S.cur;G={tubes:c.tubes,init:c.init,hist:c.hist||[],moves:c.moves||0,opt:c.opt,targets:c.targets,clues:c.clues||[],kind:c.kind,hints:c.hints||0,undos:c.undos||0,restarts:c.restarts||0,secs:c.secs||0,helped:!!c.helped,ease:c.ease||0,rescued:c.rescued||0,bad:c.bad||0};
   [...c.tubes.flat(),...c.init.flat()].forEach(x=>{if(x.id>uid)uid=x.id})}
- else{const h=helped();G=gen(lv,h?1:0);G.init=G.tubes.map(t=>t.slice());G.hist=[];G.moves=0;G.hints=0;G.undos=0;G.restarts=0;G.secs=0;G.helped=h}
+ else{const e=easeNow(lv.w);G=gen(lv,e);G.init=G.tubes.map(t=>t.slice());G.hist=[];G.moves=0;G.hints=0;G.undos=0;G.restarts=0;G.secs=0;G.helped=e>0;G.rescued=0;G.bad=0}
  G.t0=Date.now();G.sel=-1;G.over=false;busy=false;
  setScene(lv.scene);
  $('#ptitle').textContent=lv.name;
- const sc=showColors();
- $('#clues').innerHTML=G.clues.map((c,i)=>`<button class="clue" data-i="${i}" style="--cc:${sc?PAL[c.c][0]:'#fff'}" aria-label="Hear ${c.say}">${c.h}</button>`).join('');
- board.classList.toggle('nohint',!sc);board.classList.remove('peek');
- $('#peek').hidden=sc;
+ paint();
  win.hidden=true;mapS.hidden=true;playS.hidden=false;
  bubble(goalText());fit();render();persist()}
+/* Draws the clue buttons and turns color hints on or off. */
+function paint(){const sc=showColors();
+ $('#clues').innerHTML=G.clues.map((c,i)=>`<button class="clue" data-i="${i}" style="--cc:${sc?PAL[c.c][0]:'#fff'}" aria-label="Hear ${c.say}">${c.h}</button>`).join('');
+ board.classList.toggle('nohint',!sc);board.classList.remove('peek');
+ $('#peek').hidden=sc}
+/* Help during a puzzle: after 4 wrong pours, 3 undos, a restart, 2 hints or about twice the moves needed,
+   colors come on and an extra empty tube appears, once per puzzle. */
+function checkRescue(){if(!S.adapt||!G||G.over||G.rescued)return;
+ if(G.bad>=4||G.undos>=3||G.restarts>=1||G.hints>=2||G.moves>=G.opt*2+4)rescue()}
+function rescue(){G.rescued=1;G.helped=true;
+ if(G.tubes.filter(t=>!t.length).length<lv.empty+2){G.tubes.push([]);G.init.push([]);G.hist.forEach(h=>h.push([]))}
+ G.sel=-1;paint();fit();render();bubble('Here’s an extra tube to help!','good',3500);persist()}
 function render(drop){
  const R=RULE[G.kind];drop=drop||[];
  rows.innerHTML=G.tubes.map((t,i)=>{const d=t.length&&R.done(t.map(x=>x.tok),lv.cap,G.targets);
@@ -645,7 +692,7 @@ async function tap(i){
  if(G.sel<0){if(!T[i].length){shake(i);return}G.sel=i;sfx.pick();render();return}
  if(G.sel===i){G.sel=-1;render();return}
  const si=G.sel,A=T[si],B=T[i],k=A[A.length-1].tok;
- if(B.length>=lv.cap||!R.can(B.map(x=>x.tok),k,G.targets)){G.sel=-1;render();shake(i);sfx.bad();bubble(B.length>=lv.cap?'That tube is full.':pickOne(G.kind==='build'?OOPS_B:OOPS),'oops',2600);return}
+ if(B.length>=lv.cap||!R.can(B.map(x=>x.tok),k,G.targets)){G.sel=-1;render();shake(i);sfx.bad();bubble(B.length>=lv.cap?'That tube is full.':pickOne(G.kind==='build'?OOPS_B:OOPS),'oops',2600);G.bad=(G.bad||0)+1;if(G.bad>=4&&!G.rescued&&S.adapt)setTimeout(checkRescue,1400);persist();return}
  const n=Math.min(R.run(A.map(x=>x.tok)),lv.cap-B.length);
  busy=true;
  const animated=!reduced()&&rows.children[si]&&rows.children[si].animate&&rows.children[si].getBoundingClientRect().width>0;
@@ -656,6 +703,7 @@ async function tap(i){
  const isWon=won(T.map(t=>t.map(x=>x.tok)),lv.cap,G.kind,G.targets);
  if(R.done(B.map(x=>x.tok),lv.cap,G.targets)){const snap=B.slice();sparkle(i);setTimeout(()=>{sfx.full();say(talkFor(snap))},200);if(!isWon)bubble(pickOne(YAY),'good',2400)}
  if(isWon){G.over=true;bubble('You sorted them all!','good');finish();setTimeout(showWin,1300)}
+ else checkRescue();
  persist()}
 
 function showHint(){
@@ -665,7 +713,7 @@ function showHint(){
  if(!r){bubble('Hmm, this one is tricky. Try any pour!','',3000);return}
  if(r.d<0){bubble('Stuck! Tap Undo to go back.','oops',3500);const u=$('#undo');u.classList.remove('shake');void u.offsetWidth;u.classList.add('shake');return}
  if(!r.first)return;
- G.hints++;persist();
+ G.hints++;persist();if(G.hints>=2&&!G.rescued&&S.adapt)setTimeout(checkRescue,3600);
  const [a,b]=r.first;rows.children[a].classList.add('hint');rows.children[b].classList.add('hint');
  bubble(`Pour tube ${a+1} into tube ${b+1}.`,'',3500);sfx.tap()}
 
@@ -673,18 +721,18 @@ function showHint(){
 let lastResult=null;
 function finish(){
  let s=G.moves<=G.opt+2?3:G.moves<=Math.ceil(G.opt*1.5)+4?2:1;if(G.hints&&s>2)s=2;
- const wasHelped=G.helped,before=!!S.help[lv.id];
+ const wasHelped=G.helped,before=S.ease[lv.w]||0;
  if(s>(S.stars[lv.id]||0))S.stars[lv.id]=s;
  if(!S.best[lv.id]||G.moves<S.best[lv.id])S.best[lv.id]=G.moves;
- const p={id:lv.id,w:lv.w,skill:lv.skill,g:lv.g,d:lv.d,t:Date.now(),won:true,moves:G.moves,opt:G.opt,undos:G.undos,restarts:G.restarts,hints:G.hints,secs:secsNow(),stars:s,helped:wasHelped};
+ const p={id:lv.id,w:lv.w,skill:lv.skill,g:lv.g,d:lv.d,t:Date.now(),won:true,moves:G.moves,opt:G.opt,undos:G.undos,restarts:G.restarts,hints:G.hints,secs:secsNow(),stars:s,helped:wasHelped,ease:G.ease||0,rescued:G.rescued||0};
  logPlay(p);S.cur=null;save();
- lastResult={s,p,helpOff:before&&!S.help[lv.id],helpOn:!before&&!!S.help[lv.id]}}
+ const after=S.ease[lv.w]||0;lastResult={s,p,helpOff:after<before,helpOn:after>before}}
 
 function showWin(){
  const {s,helpOff,helpOn}=lastResult;
  $('#wtitle').textContent=pickOne(['You did it!','Amazing!','Super sorter!','Hooray!']);
  $('#wstars').innerHTML=range(1,3).map(i=>i<=s?STAR_ON:STAR_OFF).join('');
- const msg=helpOff?'You’re ready for the next step!':helpOn?'Next time I’ll help with colors.':'';
+ const msg=helpOff?'You’re ready for the next step!':helpOn?'The next one will be a little easier.':'';
  $('#wmsg').textContent=msg;$('#wmsg').hidden=!msg;
  const nx=WORLDS[lv.w].list[lv.i+1];$('#wnext').hidden=!nx;$('#wagain').hidden=false;
  win.hidden=false;sfx.win();
@@ -713,8 +761,8 @@ $('#playnext').onclick=()=>{if(rec){sfx.tap();start(rec.l.id)}};
 document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{S.world=t.dataset.w;save();sfx.tap();renderMap()}));
 const toMap=()=>{try{speechSynthesis.cancel()}catch(e){}if(G&&!G.over){G.secs=secsNow();G.t0=Date.now();persist()}playS.hidden=true;win.hidden=true;mapS.hidden=false;if(lv)S.world=lv.w;save();renderMap()};
 $('#back').onclick=toMap;$('#wmap').onclick=toMap;
-$('#undo').onclick=()=>{if(!G.hist.length||G.over||busy)return;G.tubes=G.hist.pop();G.moves=Math.max(0,G.moves-1);G.undos++;G.sel=-1;sfx.tap();render();persist()};
-$('#restart').onclick=()=>{if(G.over||busy||!G.moves)return;G.tubes=G.init.map(t=>t.slice());G.moves=0;G.hist=[];G.restarts++;G.sel=-1;sfx.tap();bubble(goalText());render();persist()};
+$('#undo').onclick=()=>{if(!G.hist.length||G.over||busy)return;G.tubes=G.hist.pop();G.moves=Math.max(0,G.moves-1);G.undos++;G.sel=-1;sfx.tap();render();persist();checkRescue()};
+$('#restart').onclick=()=>{if(G.over||busy||!G.moves)return;G.tubes=G.init.map(t=>t.slice());G.moves=0;G.hist=[];G.restarts++;G.sel=-1;sfx.tap();bubble(goalText());render();persist();checkRescue()};
 $('#wagain').onclick=()=>start(lv.id,true);
 $('#wnext').onclick=()=>{const nx=WORLDS[lv.w].list[lv.i+1];if(nx)start(nx.id,true)};
 $('#hint').onclick=showHint;
@@ -726,7 +774,8 @@ function statsText(){const P=S.plays;if(!P.length)return 'No puzzles finished ye
  const wins=P.filter(p=>p.won),clean=wins.filter(isClean).length,mins=Math.round(P.reduce((a,p)=>a+(p.secs||0),0)/60);
  const by={};wins.forEach(p=>{(by[p.skill]=by[p.skill]||[]).push(p)});
  const tough=Object.entries(by).map(([k,a])=>[k,a.filter(isHard).length/a.length]).filter(x=>x[1]>=.5).map(x=>x[0]);
- return `${wins.length} puzzle${wins.length===1?'':'s'} solved, ${clean} without any help, about ${Math.max(1,mins)} minute${mins>1?'s':''} of play.`+(tough.length?` Still practising: ${tough.slice(0,3).join(', ')}.`:'')}
+ const E=['as designed','a little easier','easiest'];
+ return `${wins.length} puzzle${wins.length===1?'':'s'} solved, ${clean} without any help, about ${Math.max(1,mins)} minute${mins>1?'s':''} of play.`+(tough.length?` Still practising: ${tough.slice(0,3).join(', ')}.`:'')+(S.adapt?` Puzzles right now: math ${E[S.ease.m]}, spelling ${E[S.ease.s]}.`:'')}
 $('#grown').onclick=()=>{$('#oSnd').checked=S.sound;$('#oVoice').checked=S.voice;$('#oAll').checked=S.unlockAll;$('#oAdapt').checked=S.adapt;segShow($('#oGrade'),S.grade);$('#oStats').textContent=statsText();resetArm=0;$('#oReset').textContent='Erase progress';set.hidden=false};
 $('#oGrade').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.grade=+b.dataset.g;save();segShow($('#oGrade'),S.grade);renderMap()});
 $('#oAdapt').onchange=e=>{S.adapt=e.target.checked;save();renderMap()};
@@ -735,18 +784,18 @@ $('#oVoice').onchange=e=>{S.voice=e.target.checked;save()};
 $('#oAll').onchange=e=>{S.unlockAll=e.target.checked;save();renderMap()};
 let resetArm=0;
 $('#oReset').onclick=()=>{const b=$('#oReset');if(!resetArm){resetArm=1;b.textContent='Tap again to erase';setTimeout(()=>{if(resetArm){resetArm=0;b.textContent='Erase progress'}},4000);return}
- S.stars={};S.best={};S.cur=null;S.unlockAll=false;S.help={};S.plays=[];$('#oAll').checked=false;save();resetArm=0;b.textContent='Progress erased';$('#oStats').textContent=statsText();renderMap()};
+ S.stars={};S.best={};S.cur=null;S.unlockAll=false;S.help={};S.plays=[];S.ease={m:startEase(),s:startEase()};$('#oAll').checked=false;save();resetArm=0;b.textContent='Progress erased';$('#oStats').textContent=statsText();renderMap()};
 $('#oClose').onclick=()=>{set.hidden=true};
 set.addEventListener('click',e=>{if(e.target===set)set.hidden=true});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!set.hidden)set.hidden=true});
 const gp=$('#grade');
-$('#gSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.grade=+b.dataset.g;save();sfx.tap();gp.hidden=true;renderMap()});
+$('#gSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.grade=+b.dataset.g;if(!S.plays.length)S.ease={m:startEase(),s:startEase()};save();sfx.tap();gp.hidden=true;renderMap()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&G&&!G.over&&!playS.hidden){G.secs=secsNow();G.t0=Date.now();persist()}else if(G)G.t0=Date.now()});
 
 renderMap();
 if(S.grade==null)gp.hidden=false;
 if('serviceWorker' in navigator&&location.protocol==='https:'&&window.top===window.self){navigator.serviceWorker.register('sw.js').catch(()=>{})}
-if(location.hash==='#test')window.PL={MATH,SPELL,ALL,gen,solve,RULE,won,start,tap,showHint,recommend,isUnlocked,logPlay,S,get G(){return G},get lv(){return lv}};
+if(location.hash==='#test')window.PL={MATH,SPELL,ALL,gen,solve,RULE,won,start,tap,showHint,recommend,isUnlocked,logPlay,checkRescue,goalMoves,S,get G(){return G},get lv(){return lv}};
 }
 </script>
 </body>

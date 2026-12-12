@@ -4,7 +4,7 @@ const {load}=require('./harness');
  const {w}=await load();const P=w.PL;let bad=0;
  const N=+process.env.N||30;
  for(const lv of P.ALL){let fails=0,opts=[],t0=Date.now(),solved=0,slow=0;
-  for(let k=0;k<N;k++){const s=Date.now();const g=P.gen(lv,k%3===0?1:0);if(Date.now()-s>1500)slow++;if(!g){fails++;continue}opts.push(g.opt);
+  for(let k=0;k<N;k++){const s=Date.now();const g=P.gen(lv,k%3);if(Date.now()-s>1500)slow++;if(!g){fails++;continue}opts.push(g.opt);
    const toks=g.tubes.map(t=>t.map(x=>x.tok));if(P.won(toks,lv.cap,g.kind,g.targets))solved++;
    const n=toks.flat().length;if(n%lv.cap)fails++;}
   const ms=((Date.now()-t0)/N).toFixed(1);
