@@ -1,0 +1,14 @@
+{
+  "name": "pour-and-learn",
+  "version": "2.0.0",
+  "private": true,
+  "description": "A water sort puzzle game that teaches early grade math and spelling.",
+  "scripts": {
+    "test": "node tests/generate.test.js && node tests/play.test.js",
+    "start": "npx --yes http-server -c-1 -p 8080 .",
+    "screenshots": "node tests/screenshots.js"
+  },
+  "devDependencies": {
+    "jsdom": "^24.1.3"
+  }
+}
