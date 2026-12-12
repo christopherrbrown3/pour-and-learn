@@ -155,6 +155,7 @@ button:disabled{opacity:.45}
 .tally s{position:absolute;left:-5px;right:-5px;top:42%;height:4px;background:currentColor;transform:rotate(-28deg);border-radius:2px}
 .shp{height:calc(var(--lh)*.74);width:calc(var(--lh)*.74)}
 .blk{height:calc(var(--lh)*.72);max-width:calc(var(--tw) - 14px)}
+.w2{font-size:calc(var(--fs)*.5);line-height:1.08;text-align:center;white-space:normal;max-width:calc(var(--tw) - 14px)}
 .clk{width:calc(var(--lh)*.8);height:calc(var(--lh)*.8)}
 .two{font-size:calc(var(--fs)*.46);line-height:1.08;text-align:center;white-space:normal}
 .pw{display:flex;flex-direction:column;align-items:center;line-height:1}
@@ -454,7 +455,7 @@ MATH.push(
  {id:'oneless',name:'One less',d:1,g:0,skill:'subtraction',scene:'snow',goal:'Match each problem to its answer',hint:1,cap:3,empty:2,make:()=>grp(pick(range(1,9),3),v=>[[v,'b'],[ex(v+1,'−',1),'m'],[WORDS[v],'s']])},
  {id:'countdown',name:'Count down',d:1,g:0,skill:'counting',scene:'space',goal:'Count down, biggest number on the bottom',hint:1,cap:3,empty:2,kind:'build',make(){
    const s=9+rnd(4);return runsMake([0,1,2].map(j=>[s-3*j,s-3*j-1,s-3*j-2]),'b',w=>({h:`${w[0]} to ${w[2]}`,say:`${w[0]} down to ${w[2]}`}))}},
- {id:'clock',name:'Tell time',d:2,g:1,skill:'time',scene:'meadow',goal:'Match each clock to its time',hint:1,cap:3,empty:2,talk:t=>`${WORDS[t[0].tok]} o’clock`,make:()=>grp(pick(range(1,12),3),v=>[[v,'b'],[clock(v,0),'g'],[`${WORDS[v]} o’clock`,'s']])},
+ {id:'clock',name:'Tell time',d:2,g:1,skill:'time',scene:'meadow',goal:'Match each clock to its time',hint:1,cap:3,empty:2,talk:t=>`${WORDS[t[0].tok]} o’clock`,make:()=>grp(pick(range(1,12),3),v=>[[v,'b'],[clock(v,0),'g'],[`<span class="w2">${WORDS[v]}<br>o’clock</span>`,'g']])},
  {id:'teens',name:'Teen numbers',d:2,g:1,skill:'place value',scene:'ocean',goal:'Match the ten and the ones',hint:1,cap:3,empty:2,make:()=>grp(pick(range(11,19),3),v=>[[v,'b'],[blocks(1,v-10),'g'],[ex(10,'+',v-10),'m']])},
  {id:'by10s',name:'Count by 10s',d:2,g:1,skill:'skip counting',scene:'candy',goal:'Count up by tens, smallest number on the bottom',hint:1,cap:3,empty:2,kind:'build',make(){
    const o=rnd(10);return runsMake([0,1,2].map(j=>[1,2,3].map(k=>o+10*(3*j+k))),'b',w=>({h:`${w[0]} to ${w[2]}`,say:`${w[0]} to ${w[2]}, by tens`}))}},
@@ -464,7 +465,7 @@ MATH.push(
  {id:'by5s',name:'Count by 5s',d:3,g:1,skill:'skip counting',scene:'ocean',goal:'Count up by fives, smallest number on the bottom',hint:1,cap:4,empty:2,kind:'build',make(){
    const s=5*rnd(5);return runsMake([0,1,2].map(j=>[0,1,2,3].map(k=>s+20*j+5*k)),'b',w=>({h:`${w[0]} to ${w[3]}`,say:`${w[0]} to ${w[3]}, by fives`}))}},
  {id:'neardbl',name:'Near doubles',d:3,g:1,skill:'addition',scene:'candy',goal:'Match each sum to its answer',hint:1,cap:3,empty:2,make:()=>grp(pick([3,5,7,9,11,13,15,17],3),v=>[[v,'b'],[ex((v-1)/2,'+',(v+1)/2),'m'],[ex((v+1)/2,'+',(v-1)/2),'m']])},
- {id:'halfpast',name:'Half past',d:3,g:1,skill:'time',scene:'snow',goal:'Match each clock to its time',hint:1,cap:3,empty:2,talk:t=>`half past ${WORDS[t[0].tok]}`,make:()=>grp(pick(range(1,12),3),v=>[[v,'b'],[clock(v,30),'g'],[`half past ${WORDS[v]}`,'s']])},
+ {id:'halfpast',name:'Half past',d:3,g:1,skill:'time',scene:'snow',goal:'Match each clock to its time',hint:1,cap:3,empty:2,talk:t=>`half past ${WORDS[t[0].tok]}`,make:()=>grp(pick(range(1,12),3),v=>[[v,'b'],[clock(v,30),'g'],[`<span class="w2">half past<br>${WORDS[v]}</span>`,'g']])},
  {id:'shapes2',name:'Shape sort 2',d:3,g:0,skill:'shapes',scene:'space',goal:'Put the same shapes together',hint:0,cap:4,empty:2,talk:t=>t[0].tok,make:()=>grp(pick(Object.keys(SHP),4),n=>[0,1,2,3].map(v=>[shape(n,v),'g']),n=>({h:n,say:n}))},
  {id:'take20',name:'Take from 20',d:4,g:1,skill:'subtraction',scene:'sunset',goal:'Same answer goes together',hint:0,cap:4,empty:2,make:()=>grp(pick(range(3,11),3),v=>[[v,'b'],...minus(v,3,20)])},
  {id:'three',name:'Three numbers',d:4,g:1,skill:'addition',scene:'meadow',goal:'Same answer goes together',hint:1,cap:4,empty:2,make:()=>grp(pick(range(7,15),3),v=>[[v,'b'],...three(v)])},
@@ -473,7 +474,7 @@ MATH.push(
  {id:'addtens',name:'Add tens',d:4,g:2,skill:'adding tens',scene:'space',goal:'Same answer goes together',hint:1,cap:4,empty:2,make:()=>grp(pick([40,50,60,70,80,90],3),v=>[[v,'b'],...pick(range(1,v/10-1),3).map(a=>[ex(10*a,'+',v-10*a),'m'])])},
  {id:'taketens',name:'Take away tens',d:4,g:2,skill:'subtracting tens',scene:'snow',goal:'Same answer goes together',hint:1,cap:4,empty:2,make:()=>grp(pick([10,20,30,40,50,60,70],3),v=>[[v,'b'],...pick(range(v/10+1,10),3).map(a=>[ex(10*a,'−',10*a-v),'m'])])},
  {id:'hundreds',name:'Hundreds',d:5,g:2,skill:'place value',scene:'sunset',goal:'Match the hundreds, tens and ones',hint:1,cap:3,empty:2,make:()=>grp(pick(range(111,999).filter(v=>v%10&&Math.floor(v/10)%10),3),v=>{const h=Math.floor(v/100),t=Math.floor(v/10)%10,o=v%10;
-   return[[v,'b'],[`<span class="two">${h} hundred${h>1?'s':''}<br>${t} ten${t>1?'s':''} ${o} one${o>1?'s':''}</span>`,'g'],[`${h}00+${t}0+${o}`,'x']]})},
+   return[[v,'b'],[`<span class="w2">${h} hundred${h>1?'s':''}<br>${t} ten${t>1?'s':''}<br>${o} one${o>1?'s':''}</span>`,'g'],[`<span class="w2">${h}00 + ${t}0<br>+ ${o}</span>`,'g']]})},
  {id:'add2d',name:'Add big numbers',d:5,g:2,skill:'two-digit addition',scene:'candy',goal:'Same answer goes together',hint:0,cap:4,empty:2,make:()=>grp(pick(range(33,99).filter(v=>add2F(v).length>=3),3),v=>[[v,'b'],...pick(add2F(v),3).map(h=>[h,'x'])])}
 );
 SPELL.push(
