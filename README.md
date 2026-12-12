@@ -37,11 +37,12 @@ Every level deals a brand new random puzzle each time, and a built-in solver che
 
 - 🌊 **Six cartoon worlds**: ocean, meadow, outer space, candy land, snow and a sunset beach, each with its own moving scenery.
 - 💧 **Splash, the helper**: a water drop who reads out the goal, cheers you on and helps when you're stuck.
-- 📊 **Difficulty rating on every level**: one to five drops, from Easy to Super hard, plus the grade it fits.
+- 📊 **Difficulty rating on every level**: one to five small drops in the corner of each level card, from Easy to Super hard. The grade each level fits is in the tables below.
 - ⭐ **Stars and best scores**: 3 stars for solving close to the fewest possible moves.
 - 🎓 **Grade picker**: choose kindergarten, 1st or 2nd grade and the right levels open up.
 - 🧠 **Adapts to your child**: after two hard times on a level, helper mode turns on (colors shown and an extra empty tube). A clean win turns it off, and the big Play button steps up after easy wins or back after a struggle.
-- 💡 **Hint, Undo, Start over, New puzzle**, and **Peek** on the no-color levels.
+- 💡 **Big round Hint, Undo and Start over buttons**, plus **Peek** on the no-color levels.
+- 🧸 **Simple screens for small kids**: one big Play button, level cards with just a number, a name and stars, no move counter, and grown-up settings tucked behind a gear.
 - 🔊 **Words read out loud**: tap any clue, or finish a tube, to hear the word or number.
 - 💾 **Saves progress in the browser**: stars, unlocked levels and the puzzle in progress all come back next time.
 - 📱 **Made for iPhone and iPad**: big tap targets, works in portrait and landscape, and installs to the home screen.
@@ -112,7 +113,7 @@ Screenshots are taken in Safari's engine (WebKit) at iPhone and iPad sizes by th
 
 ## For grown-ups
 
-Tap **Grown-ups** on the level map to:
+Tap the **gear** in the top corner of the level map to:
 
 - choose the grade (K, 1st or 2nd),
 - turn adaptive play on or off,
