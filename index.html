@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Pour and learn</title>
+<meta name="claude:search" content="A water sort puzzle game for first graders with math and spelling levels. Tap a tube, then tap another tube to pour the top layer; match numbers to sums, sort rhyming word families and short vowels, and spell words letter by letter from the bottom up. Colorful liquid tubes on a deep blue board, made for iPhone and iPad touch screens. Also called a ball sort or color sort puzzle.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b2f4f;--panel:#12446d;--panel2:#1b5a8e;--ink:#f3faff;--mute:#a9cbe6;--acc:#ffd23f;--accInk:#2b2100;--n:#d4ecfb;--nt:#12324d}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.4 Andika,"Trebuchet MS",system-ui,sans-serif;overflow:hidden;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+h1,h2{font-family:Fredoka,system-ui,sans-serif;font-weight:600}
+button{font:inherit;font-family:Fredoka,system-ui,sans-serif;font-weight:600;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation;padding:0}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button:disabled{opacity:.4}
+[hidden]{display:none!important}
+.screen{height:100vh;height:100dvh;display:flex;flex-direction:column}
+#map{display:block;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:20px 16px 32px}
+.wrap{max-width:1040px;margin:0 auto}
+.hero{display:flex;align-items:center;gap:24px;flex-wrap:wrap;justify-content:space-between;padding:4px 4px 22px}
+.hero h1{font-size:clamp(42px,9vw,60px);line-height:1.02;margin:0}
+.hero p{color:var(--mute);margin:10px 0 0;max-width:26em;font-size:18px}
+.hero .demo{display:flex;gap:12px;align-items:flex-end;--tw:60px;--lh:42px;--fs:21px;--cap:4;margin-inline:auto}
+.lanes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr));gap:16px}
+.lane{background:var(--panel);border-radius:26px;padding:16px}
+.lane h2{margin:0 0 12px;font-size:28px;display:flex;align-items:center;gap:10px}
+.lane h2 i{width:16px;height:16px;border-radius:50%;background:var(--lc)}
+.lvls{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:10px}
+.lv{background:var(--panel2);border-radius:18px;padding:10px 6px 8px;display:flex;flex-direction:column;align-items:center;gap:5px;min-height:122px}
+.lv .n{width:50px;height:50px;border-radius:50%;display:grid;place-items:center;font-size:26px;background:var(--lc);color:#1d1400}
+.lv .t{font-size:15px;line-height:1.15;text-align:center;font-family:Andika,sans-serif;font-weight:700}
+.st{color:var(--acc);letter-spacing:2px;font-size:16px}
+.foot{color:var(--mute);font-size:15px;text-align:center;margin:18px 0 0}
+.top{display:flex;align-items:center;gap:8px;padding:10px 12px 2px}
+.top h2{flex:1;margin:0;font-size:22px;text-align:center;line-height:1.1}
+.ib{min-width:52px;height:50px;border-radius:16px;background:var(--panel2);font-size:16px;padding:0 14px}
+.goal{text-align:center;padding:4px 12px 6px;font-size:18px;color:var(--mute);font-weight:700}
+.clues{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:0 12px 4px}
+.clues:empty{display:none}
+.clue{background:var(--panel);border-radius:14px;padding:4px 12px;font-family:Andika,sans-serif;font-weight:700;font-size:21px;display:flex;align-items:center;gap:8px;min-height:50px;border:3px solid var(--cc,transparent)}
+.clue .pic{font-size:30px;line-height:1}
+#board{flex:1;display:flex;align-items:center;justify-content:center;padding:8px;position:relative}
+.rows{display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:var(--gap,14px);width:100%}
+.tube{width:var(--tw);padding-top:20px;transition:transform .18s ease;display:block}
+.tube.up{transform:translateY(-18px)}
+.glass{height:calc(var(--cap)*var(--lh) + 10px);border:3px solid rgba(255,255,255,.8);border-top:0;border-radius:4px 4px calc(var(--tw)/2.2) calc(var(--tw)/2.2);background:rgba(255,255,255,.07);display:flex;flex-direction:column-reverse;padding:0 3px 4px;overflow:hidden;position:relative}
+.glass::before{content:"";position:absolute;top:0;left:-3px;right:-3px;height:5px;background:rgba(255,255,255,.8);border-radius:3px}
+.layer{height:var(--lh);flex:none;display:flex;align-items:center;justify-content:center;background:var(--c);color:var(--t);font-family:Andika,sans-serif;font-weight:700;font-size:var(--fs);white-space:nowrap;border-top:2px solid rgba(255,255,255,.3);line-height:1;transition:background .3s,color .3s}
+.layer:first-child{border-radius:0 0 calc(var(--tw)/2.6) calc(var(--tw)/2.6)}
+.nohint .layer{background:var(--n);color:var(--nt)}
+.nohint.peek .layer,.nohint .done .layer{background:var(--c);color:var(--t)}
+.layer.m{font-size:calc(var(--fs)*.76)}
+.layer.s{font-size:calc(var(--fs)*.62)}
+.layer.w{font-size:calc(var(--fs)*.74)}
+.layer u{text-decoration:none;border-bottom:3px solid currentColor;padding-bottom:1px}
+.drop{animation:drop .3s ease-out}
+@keyframes drop{from{transform:translateY(-46px);opacity:.15}to{transform:none;opacity:1}}
+.shake{animation:shake .36s}
+@keyframes shake{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+.done .glass{border-color:var(--acc);box-shadow:0 0 18px rgba(255,210,63,.6)}
+.done .glass::before{background:var(--acc)}
+.dots{display:flex;flex-wrap:wrap;justify-content:center;gap:3px;width:calc(var(--lh)*.2*var(--cols) + 3px*(var(--cols) - 1))}
+.dots i{width:calc(var(--lh)*.2);height:calc(var(--lh)*.2);border-radius:50%;background:currentColor}
+.frame{display:grid;grid-template-columns:repeat(5,1fr);gap:2px;width:min(calc(var(--tw) - 16px),calc(var(--lh)*1.7))}
+.frame i{aspect-ratio:1;border:2px solid currentColor;border-radius:3px;display:grid;place-items:center}
+.frame i.f::after{content:"";width:62%;height:62%;border-radius:50%;background:currentColor}
+.tally{display:inline-flex;gap:5px;position:relative;height:calc(var(--lh)*.56)}
+.tally b{width:4px;background:currentColor;border-radius:2px}
+.tally s{position:absolute;left:-5px;right:-5px;top:42%;height:4px;background:currentColor;transform:rotate(-28deg);border-radius:2px}
+.bar{display:flex;justify-content:center;align-items:center;gap:8px;padding:6px 10px 14px;flex-wrap:wrap}
+.bb{height:54px;padding:0 16px;border-radius:18px;background:var(--panel2);font-size:18px}
+.bb.acc{background:var(--acc);color:var(--accInk)}
+.moves{color:var(--mute);font-size:16px;width:100%;text-align:center;order:-1;font-weight:700}
+#win{position:fixed;inset:0;background:rgba(4,22,40,.74);display:grid;place-items:center;z-index:5;padding:16px;overflow:hidden}
+.card{background:var(--panel);border-radius:30px;padding:26px 22px;text-align:center;width:min(390px,100%);position:relative;z-index:2;border:4px solid var(--acc)}
+.card h2{font-size:42px;margin:0;line-height:1.05}
+.bigstars{font-size:52px;color:var(--acc);letter-spacing:6px;line-height:1.2}
+.card p{color:var(--mute);margin:4px 0 0}
+.card .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+.conf{position:absolute;top:-24px;width:11px;height:17px;border-radius:3px;animation:fall 2.6s linear forwards;z-index:1}
+@keyframes fall{to{transform:translateY(112vh) rotate(760deg)}}
+@media(max-height:560px){.goal{font-size:16px;padding-bottom:2px}.clue{min-height:42px;font-size:18px}.clue .pic{font-size:24px}.bb{height:48px}.top{padding-top:6px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<section id="map" class="screen">
+  <div class="wrap">
+    <div class="hero">
+      <div>
+        <h1>Pour and learn</h1>
+        <p>Water sort puzzles for first grade math and spelling. Tap a tube, then tap the tube you want to pour into.</p>
+      </div>
+      <div class="demo" id="demo" aria-hidden="true"></div>
+    </div>
+    <div class="lanes">
+      <div class="lane" style="--lc:#ff9f1c"><h2><i></i>Math</h2><div class="lvls" id="mathL"></div></div>
+      <div class="lane" style="--lc:#ff6fb5"><h2><i></i>Spelling</h2><div class="lvls" id="spellL"></div></div>
+    </div>
+    <p class="foot">Every level mixes a new puzzle each time. Stars are saved on this device.</p>
+  </div>
+</section>
+
+<section id="play" class="screen" hidden>
+  <div class="top">
+    <button class="ib" id="back">‹ Levels</button>
+    <h2 id="ptitle">Level</h2>
+    <button class="ib" id="snd">Sound on</button>
+  </div>
+  <div class="goal" id="goal"></div>
+  <div class="clues" id="clues"></div>
+  <div id="board"><div class="rows" id="rows"></div></div>
+  <div class="bar">
+    <span class="moves" id="moves">Moves: 0</span>
+    <button class="bb" id="undo">Undo</button>
+    <button class="bb" id="restart">Start over</button>
+    <button class="bb" id="newp">New puzzle</button>
+    <button class="bb acc" id="peek">Peek colors</button>
+  </div>
+</section>
+
+<div id="win" hidden>
+  <div class="card">
+    <h2>You did it!</h2>
+    <div class="bigstars" id="wstars">★★★</div>
+    <p id="wmsg"></p>
+    <div class="row">
+      <button class="bb" id="wmap">Levels</button>
+      <button class="bb" id="wagain">Play again</button>
+      <button class="bb acc" id="wnext">Next level</button>
+    </div>
+  </div>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const PAL=[['#ff5d6c','#fff'],['#ff9f1c','#2b1500'],['#ffd23f','#2b2100'],['#2ec27e','#04200e'],['#19b8c9','#04222a'],['#4c8dff','#fff'],['#a46bff','#fff'],['#ff6fb5','#2a0618']];
+const WORDS=['zero','one','two','three','four','five','six','seven','eight','nine','ten'];
+const rnd=n=>Math.floor(Math.random()*n);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const pick=(a,n)=>shuffle(a).slice(0,n);
+const range=(a,b)=>Array.from({length:Math.max(0,b-a+1)},(_,i)=>a+i);
+const colors=n=>pick(range(0,7),n);
+let uid=0;
+const L=(tok,c,h,sz,w)=>({id:++uid,tok,c,h:String(h),sz:sz||'b',w:w||''});
+const dots=v=>`<span class="dots" style="--cols:${v==4?2:Math.min(v,3)}">${'<i></i>'.repeat(v)}</span>`;
+const frame=v=>`<span class="frame">${range(1,10).map(i=>`<i class="${i<=v?'f':''}"></i>`).join('')}</span>`;
+const tally=v=>`<span class="tally">${'<b></b>'.repeat(Math.min(v,4))}${v==5?'<s></s>':''}</span>`;
+const ex=(a,op,b)=>`${a} ${op} ${b}`;
+const addF=(v,lo=1,hi=10)=>range(Math.max(lo,v-hi),Math.min(hi,v-lo)).map(a=>[a,v-a]);
+const subF=(v,max=10)=>range(v+1,max).map(a=>[a,a-v]);
+
+function grp(vals,itemsFor,talkFor){const cs=colors(vals.length);return{layers:vals.flatMap((v,i)=>itemsFor(v).map(([h,sz])=>L(v,cs[i],h,sz))),talk:t=>talkFor(t[0].tok)}}
+const plus=(v,n,lo,hi)=>pick(addF(v,lo,hi),n).map(([a,b])=>[ex(a,'+',b),'m']);
+const minus=(v,n)=>pick(subF(v),n).map(([a,b])=>[ex(a,'−',b),'m']);
+const say1=v=>String(v);
+
+const MATH=[
+ {name:'Count to 5',goal:'Put the same number together',hint:1,cap:4,empty:2,make:()=>grp(pick(range(1,5),3),v=>[[v,'b'],[dots(v),'g'],[WORDS[v],'s'],[tally(v),'g']],v=>WORDS[v])},
+ {name:'Count to 10',goal:'Put the same number together',hint:1,cap:3,empty:2,make:()=>grp(pick(range(6,10),4),v=>[[v,'b'],[WORDS[v],'s'],[frame(v),'g']],v=>WORDS[v])},
+ {name:'Add to 10',goal:'Match each sum to its answer',hint:1,cap:4,empty:2,make:()=>grp(pick(range(4,10),3),v=>[[v,'b'],...plus(v,3)],say1)},
+ {name:'Add, no colors',goal:'Same answer goes together',hint:0,cap:4,empty:2,make:()=>grp(pick(range(4,10),3),v=>[[v,'b'],...plus(v,3)],say1)},
+ {name:'Take away',goal:'Match each problem to its answer',hint:1,cap:4,empty:2,make:()=>grp(pick(range(1,6),3),v=>[[v,'b'],...minus(v,3)],say1)},
+ {name:'Plus and minus',goal:'Same answer goes together',hint:0,cap:4,empty:2,make:()=>grp(pick(range(3,8),3),v=>[[v,'b'],...plus(v,2),...minus(v,1)],say1)},
+ {name:'Add to 20',goal:'Same answer goes together',hint:0,cap:4,empty:2,make:()=>grp(pick(range(11,18),3),v=>[[v,'b'],...plus(v,3,2,10)],say1)},
+ {name:'Skip count',goal:'Count up, smallest number on the bottom',hint:1,cap:4,empty:2,kind:'build',make(){
+   const sets=[[[2,4,6,8],[5,10,15,20],[30,40,50,60]],[[12,14,16,18],[25,30,35,40],[50,60,70,80]]];
+   const tg=sets[rnd(2)],cs=colors(3);
+   return{targets:tg,layers:tg.flatMap((w,i)=>w.map(v=>L(v,cs[i],v,'b'))),
+     clues:tg.map((w,i)=>({h:`by ${w[1]-w[0]}s`,c:cs[i],say:`count by ${w[1]-w[0]}s`})),talk:t=>t.map(x=>x.tok).join(', ')}}}
+];
+
+const FAM={at:['cat','hat','bat','sat','mat','rat'],ig:['pig','big','dig','wig','fig'],op:['top','hop','mop','pop','stop'],an:['can','fan','man','pan','ran','van'],en:['hen','pen','ten','men','den'],ug:['bug','hug','mug','rug','jug'],it:['sit','hit','bit','fit','pit'],ot:['hot','dot','pot','not','lot'],un:['sun','run','fun','bun']};
+const VOW={a:['cat','map','bag','jam','fan','hat','ham'],e:['bed','pen','web','leg','net','ten','jet'],i:['pin','sit','lip','fix','big','wig','kid'],o:['dog','hot','box','log','mop','fox','pot'],u:['sun','bug','cup','rug','tub','hug','nut']};
+const VKEY={a:'apple',e:'egg',i:'igloo',o:'octopus',u:'up'};
+const PICS=[['cat','🐱'],['dog','🐶'],['sun','☀️'],['pig','🐷'],['bus','🚌'],['hat','🎩'],['bed','🛏️'],['fox','🦊'],['box','📦'],['bug','🐛'],['web','🕸️'],['map','🗺️'],['ant','🐜'],['egg','🥚'],['bat','🦇'],['cup','🥤'],['van','🚐'],['net','🥅'],['pen','🖊️'],['hen','🐔']];
+const SIGHT=['the','and','see','you','can','was','for','are','not','she','yes','big','red','run','get','had','his','her','one','two','all','but','out','say'];
+
+function famMake(n,und){const fs=pick(Object.keys(FAM),n),cs=colors(n);
+ return{layers:fs.flatMap((f,i)=>pick(FAM[f],4).map(w=>L(f,cs[i],und?w.slice(0,-f.length)+'<u>'+f+'</u>':w,'w',w))),
+  clues:fs.map((f,i)=>({h:'-'+f,c:cs[i],say:`the ${f} family, like ${FAM[f][0]}`})),talk:t=>t.map(x=>x.w).join(', ')}}
+function vowMake(n,und){const vs=pick(Object.keys(VOW),n),cs=colors(n);
+ return{layers:vs.flatMap((v,i)=>pick(VOW[v],4).map(w=>L(v,cs[i],und?w.replace(v,'<u>'+v+'</u>'):w,'w',w))),
+  clues:vs.map((v,i)=>({h:`${v} as in ${VKEY[v]}`,c:cs[i],say:`short ${v}, as in ${VKEY[v]}`})),talk:t=>t.map(x=>x.w).join(', ')}}
+function spellMake(words,showWord,pics){const cs=colors(words.length);
+ return{targets:words.map(w=>[...w]),layers:words.flatMap((w,i)=>[...w].map(ch=>L(ch,cs[i],ch,'b'))),
+  clues:words.map((w,i)=>({h:(pics?`<span class="pic">${pics[i]}</span>`:'')+(showWord?`<span>${w}</span>`:''),c:cs[i],say:w})),talk:t=>t.map(x=>x.tok).join('')}}
+const noAna=ws=>new Set(ws.map(w=>[...w].sort().join(''))).size===ws.length;
+function pickWords(list,n){let w;do{w=pick(list,n)}while(!noAna(w.map(x=>Array.isArray(x)?x[0]:x)));return w}
+
+const SPELL=[
+ {name:'Word families',goal:'Put words that rhyme together',hint:1,cap:4,empty:2,make:()=>famMake(3,1)},
+ {name:'Families, no colors',goal:'Put words that rhyme together',hint:0,cap:4,empty:2,make:()=>famMake(3,0)},
+ {name:'Short vowels',goal:'Sort by the middle sound',hint:1,cap:4,empty:2,make:()=>vowMake(3,1)},
+ {name:'Vowels, no colors',goal:'Sort by the middle sound',hint:0,cap:4,empty:2,make:()=>vowMake(4,0)},
+ {name:'Spell it',goal:'Spell each word, first letter on the bottom',kind:'build',hint:1,cap:3,empty:2,make(){const p=pickWords(PICS,3);return spellMake(p.map(x=>x[0]),1,p.map(x=>x[1]))}},
+ {name:'Spell the pictures',goal:'Spell each picture. Tap a picture to hear it',kind:'build',hint:0,cap:3,empty:2,make(){const p=pickWords(PICS,4);return spellMake(p.map(x=>x[0]),0,p.map(x=>x[1]))}},
+ {name:'Sight words',goal:'Spell each word, first letter on the bottom',kind:'build',hint:0,cap:3,empty:2,make:()=>spellMake(pickWords(SIGHT,3),1,null)}
+];
+
+/* Rules: each works on arrays of tokens, bottom first */
+const RULE={
+ group:{can:(t,k)=>!t.length||t[t.length-1]===k,
+  run:t=>{let n=1;while(n<t.length&&t[t.length-1-n]===t[t.length-1])n++;return n},
+  done:(t,cap)=>t.length===cap&&t.every(x=>x===t[0])},
+ build:{can:(t,k,tg)=>{if(!t.length)return true;const p=t.concat([k]);return tg.some(w=>p.every((x,i)=>w[i]===x))},
+  run:()=>1,
+  done:(t,cap,tg)=>t.length===cap&&tg.some(w=>w.every((x,i)=>t[i]===x))}
+};
+function won(ts,cap,kind,tg){const R=RULE[kind];
+ if(!ts.every(t=>!t.length||R.done(t,cap,tg)))return false;
+ if(kind==='build'){const a=ts.filter(t=>t.length).map(t=>t.join('.')).sort().join('|'),b=tg.map(w=>w.join('.')).sort().join('|');return a===b}
+ return true}
+function solve(ts,cap,kind,tg,limit=60000){
+ const R=RULE[kind],enc=s=>s.map(t=>t.join(',')).sort().join('|');
+ let fr=[ts],d=0;const seen=new Set([enc(ts)]);
+ while(fr.length){
+  for(const s of fr)if(won(s,cap,kind,tg))return d;
+  const nx=[];
+  for(const s of fr){
+   for(let a=0;a<s.length;a++){const A=s[a];if(!A.length)continue;const k=A[A.length-1],run=R.run(A);
+    for(let b=0;b<s.length;b++){if(a===b)continue;const B=s[b];
+     if(B.length>=cap||!R.can(B,k,tg))continue;
+     if(!B.length&&(kind==='group'?run===A.length:A.length===1))continue;
+     const n=Math.min(run,cap-B.length),ns=s.slice();
+     ns[a]=A.slice(0,A.length-n);ns[b]=B.concat(A.slice(A.length-n));
+     const e=enc(ns);if(seen.has(e))continue;seen.add(e);
+     if(seen.size>limit)return -1;nx.push(ns)}}}
+  fr=nx;d++}
+ return -1}
+function gen(lv){const kind=lv.kind||'group';let best=null;
+ for(let i=0;i<120;i++){
+  const r=lv.make(),lay=shuffle(r.layers),nf=lay.length/lv.cap,tubes=[];
+  for(let j=0;j<nf;j++)tubes.push(lay.slice(j*lv.cap,(j+1)*lv.cap));
+  for(let j=0;j<lv.empty;j++)tubes.push([]);
+  const toks=tubes.map(t=>t.map(x=>x.tok));
+  if(toks.some(t=>t.length&&RULE[kind].done(t,lv.cap,r.targets)))continue;
+  const opt=solve(toks,lv.cap,kind,r.targets);if(opt<0)continue;
+  const c={...r,tubes,opt,kind};if(opt>=nf+2)return c;if(!best||opt>best.opt)best=c}
+ return best}
+
+/* Sound */
+let ac=null,sound=true;
+try{sound=localStorage.getItem('pourlearn-snd')!=='0'}catch(e){}
+function tone(f,d=.12,type='sine',vol=.14,when=0){if(!sound)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+when;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+d+.03)}catch(e){}}
+const chime=()=>{tone(784,.18);tone(1046,.25,'sine',.12,.1)};
+const fanfare=()=>[523,659,784,1046].forEach((f,i)=>tone(f,.22,'triangle',.13,i*.13));
+function say(text){if(!sound||!text)return;try{const s=window.speechSynthesis;if(!s)return;s.cancel();const u=new SpeechSynthesisUtterance(text);u.rate=.8;u.pitch=1.1;s.speak(u)}catch(e){}}
+
+/* Progress */
+let prog={};
+try{prog=JSON.parse(localStorage.getItem('pourlearn-stars')||'{}')||{}}catch(e){}
+const save=()=>{try{localStorage.setItem('pourlearn-stars',JSON.stringify(prog))}catch(e){}};
+
+/* UI */
+const mapS=$('#map'),playS=$('#play'),board=$('#board'),rows=$('#rows'),win=$('#win');
+let G=null,lv=null,key='';
+const levelOf=k=>(k[0]==='m'?MATH:SPELL)[+k.slice(1)];
+const starStr=s=>'★'.repeat(s)+'☆'.repeat(3-s);
+
+function renderMap(){
+ const lane=(arr,p)=>arr.map((l,i)=>{const s=prog[p+i]||0;return `<button class="lv" data-k="${p}${i}"><span class="n">${i+1}</span><span class="t">${l.name}</span><span class="st" aria-label="${s} of 3 stars">${starStr(s)}</span></button>`}).join('');
+ $('#mathL').innerHTML=lane(MATH,'m');$('#spellL').innerHTML=lane(SPELL,'s')}
+
+const layerHTML=(x,drop)=>`<div class="layer ${x.sz}${drop?' drop':''}" style="--c:${PAL[x.c][0]};--t:${PAL[x.c][1]}">${x.h}</div>`;
+function renderDemo(){
+ const D=[[[ex(5,'+',2),3,'m'],['7',3,'b'],[ex(4,'+',3),3,'m']],[['cat',7,'w'],['hat',7,'w'],['bat',7,'w'],['sat',7,'w']],[['9',5,'b'],['hop',1,'w'],[dots(3),2,'g'],['pig',0,'w']],[['top',1,'w']]];
+ $('#demo').innerHTML=D.map((t,i)=>`<div class="tube${i==1?' done':''}${i==3?' up':''}"><div class="glass">${t.map(([h,c,sz])=>layerHTML({h,c,sz})).join('')}</div></div>`).join('')}
+
+function start(k){
+ key=k;lv=levelOf(k);G=gen(lv);
+ G.init=G.tubes.map(t=>t.slice());G.sel=-1;G.moves=0;G.hist=[];G.over=false;
+ const idx=+k.slice(1)+1;
+ $('#ptitle').textContent=`${k[0]==='m'?'Math':'Spelling'} ${idx}: ${lv.name}`;
+ $('#goal').textContent=lv.goal;
+ $('#clues').innerHTML=(G.clues||[]).map((c,i)=>`<button class="clue" data-i="${i}" style="--cc:${lv.hint?PAL[c.c][0]:'rgba(255,255,255,.25)'}">${c.h}</button>`).join('');
+ board.classList.toggle('nohint',!lv.hint);board.classList.remove('peek');
+ $('#peek').hidden=!!lv.hint;
+ win.hidden=true;mapS.hidden=true;playS.hidden=false;
+ fit();render()}
+
+function render(drop){
+ const R=RULE[G.kind];drop=drop||[];
+ rows.innerHTML=G.tubes.map((t,i)=>{const d=t.length&&R.done(t.map(x=>x.tok),lv.cap,G.targets);
+  return `<button class="tube${G.sel===i?' up':''}${d?' done':''}" data-i="${i}" aria-label="Tube ${i+1}"><div class="glass">${t.map(x=>layerHTML(x,drop.includes(x.id))).join('')}</div></button>`}).join('');
+ $('#moves').textContent=`Moves: ${G.moves}`;$('#undo').disabled=!G.hist.length;$('#restart').disabled=!G.moves}
+
+function shake(i){const g=rows.children[i]&&rows.children[i].firstChild;if(!g)return;g.classList.remove('shake');void g.offsetWidth;g.classList.add('shake')}
+
+function tap(i){
+ if(!G||G.over)return;
+ const T=G.tubes,R=RULE[G.kind];
+ if(G.sel<0){if(!T[i].length){shake(i);return}G.sel=i;tone(520,.07);render();return}
+ if(G.sel===i){G.sel=-1;render();return}
+ const A=T[G.sel],B=T[i],k=A[A.length-1].tok;
+ if(B.length>=lv.cap||!R.can(B.map(x=>x.tok),k,G.targets)){G.sel=-1;render();shake(i);tone(150,.16,'triangle',.12);return}
+ const n=Math.min(R.run(A.map(x=>x.tok)),lv.cap-B.length);
+ G.hist.push(T.map(t=>t.slice()));
+ const mv=A.splice(A.length-n,n);B.push(...mv);G.moves++;G.sel=-1;
+ render(mv.map(x=>x.id));tone(620,.08);tone(830,.09,'sine',.1,.07);
+ if(R.done(B.map(x=>x.tok),lv.cap,G.targets)){const snap=B.slice();setTimeout(()=>{chime();say(G.talk(snap))},260)}
+ if(won(T.map(t=>t.map(x=>x.tok)),lv.cap,G.kind,G.targets)){G.over=true;setTimeout(showWin,1200)}}
+
+function showWin(){
+ const s=G.moves<=G.opt+3?3:G.moves<=G.opt*2+3?2:1;
+ if(s>(prog[key]||0)){prog[key]=s;save()}
+ $('#wstars').textContent=starStr(s);
+ $('#wmsg').textContent=`You used ${G.moves} moves. It can be done in ${G.opt}.`;
+ const nx=key[0]+(+key.slice(1)+1);$('#wnext').hidden=!levelOf(nx);
+ win.hidden=false;fanfare();
+ win.querySelectorAll('.conf').forEach(e=>e.remove());
+ for(let i=0;i<40;i++){const c=document.createElement('span');c.className='conf';c.style.left=Math.random()*100+'%';c.style.background=PAL[i%8][0];c.style.animationDelay=Math.random()*.8+'s';win.appendChild(c)}}
+
+function fit(){
+ if(!G)return;
+ const W=board.clientWidth-16,H=board.clientHeight-16,n=G.tubes.length,cap=lv.cap;let best=null;
+ if(W<60||H<60)return;
+ for(let r=1;r<=3;r++){const per=Math.ceil(n/r),gap=Math.max(10,Math.min(26,W*.03)),tw=Math.min(118,(W-gap*(per-1))/per),rowH=(H-gap*(r-1))/r,lh=Math.min(80,tw*.9,(rowH-20-14)/cap),score=Math.min(tw/1.25,lh);
+  if(!best||score>best.score+.5)best={score,per,gap,tw,lh}}
+ const s=board.style;s.setProperty('--tw',best.tw+'px');s.setProperty('--lh',best.lh+'px');s.setProperty('--gap',best.gap+'px');s.setProperty('--cap',cap);s.setProperty('--fs',Math.min(best.tw*.36,best.lh*.56)+'px');
+ rows.style.maxWidth=(best.per*best.tw+(best.per-1)*best.gap+2)+'px'}
+const ro=new ResizeObserver(fit);ro.observe(board);
+
+rows.addEventListener('click',e=>{const b=e.target.closest('.tube');if(b)tap(+b.dataset.i)});
+$('#clues').addEventListener('click',e=>{const b=e.target.closest('.clue');if(b){const c=G.clues[+b.dataset.i];say(c.say)}});
+document.addEventListener('click',e=>{const b=e.target.closest('.lv');if(b){tone(520,.07);start(b.dataset.k)}});
+$('#back').onclick=()=>{playS.hidden=true;win.hidden=true;mapS.hidden=false;renderMap()};
+$('#wmap').onclick=$('#back').onclick;
+$('#undo').onclick=()=>{if(!G.hist.length||G.over)return;G.tubes=G.hist.pop();G.moves=Math.max(0,G.moves-1);G.sel=-1;render()};
+$('#restart').onclick=()=>{if(G.over)return;G.tubes=G.init.map(t=>t.slice());G.moves=0;G.hist=[];G.sel=-1;render()};
+$('#newp').onclick=()=>start(key);
+$('#wagain').onclick=()=>start(key);
+$('#wnext').onclick=()=>start(key[0]+(+key.slice(1)+1));
+let peekT=0;$('#peek').onclick=()=>{board.classList.add('peek');clearTimeout(peekT);peekT=setTimeout(()=>board.classList.remove('peek'),1800)};
+const sndBtn=$('#snd');const sndLabel=()=>sndBtn.textContent=sound?'Sound on':'Sound off';sndLabel();
+sndBtn.onclick=()=>{sound=!sound;try{localStorage.setItem('pourlearn-snd',sound?'1':'0')}catch(e){}sndLabel();if(sound)tone(660,.08);else try{speechSynthesis.cancel()}catch(e){}};
+
+renderDemo();renderMap();
+}
+</script>
+</body>
+</html>
