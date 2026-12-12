@@ -1,3 +1,168 @@
+<div align="center">
+
+<img src="icons/logo-256.png" width="128" alt="Splash, the water drop helper">
+
 # Pour and learn
 
-A water sort puzzle game with first grade math and spelling levels. Full README coming with the finished game.
+**A water sort puzzle game that teaches early math and spelling.**
+Pour numbers onto their sums, sort rhyming words, and spell words one letter at a time.
+
+[![Play now](https://img.shields.io/badge/%E2%96%B6%20Play%20now-pourandlearn.christopherbrown.ai-2ec27e?style=for-the-badge)](https://pourandlearn.christopherbrown.ai)
+
+[![Tests](https://github.com/christopherrbrown3/pour-and-learn/actions/workflows/test.yml/badge.svg)](https://github.com/christopherrbrown3/pour-and-learn/actions/workflows/test.yml)
+![Grades K to 2](https://img.shields.io/badge/grades-K%E2%80%932-ff9f1c)
+![25 levels](https://img.shields.io/badge/levels-25-ff5fa8)
+![iPhone and iPad](https://img.shields.io/badge/iPhone%20%26%20iPad-ready-4c8dff)
+![Works offline](https://img.shields.io/badge/offline-ready-19b8c9)
+![No ads or tracking](https://img.shields.io/badge/ads%20%26%20tracking-none-a46bff)
+![One HTML file](https://img.shields.io/badge/build%20step-none-17324d)
+
+<img src="docs/screenshots/iphone-map-math.png" width="230" alt="Math Island level map on iPhone">&nbsp;
+<img src="docs/screenshots/iphone-play-add10.png" width="230" alt="Add to 10 puzzle on iPhone">&nbsp;
+<img src="docs/screenshots/iphone-play-spellpics.png" width="230" alt="Spell the pictures puzzle on iPhone">
+
+</div>
+
+## How to play
+
+1. Tap a tube to pick it up.
+2. Tap another tube to pour. You can only pour onto a matching layer, or into an empty tube.
+3. Fill every tube with one group and you win. Fewer moves earns more stars.
+
+In **Math Island**, matching means the same answer: `3 + 4`, `9 − 2` and `7` all go together. In **Spelling Sky**, sorting levels group words by sound, and spelling levels have you build each word from the bottom up, so `c`, then `a`, then `t`.
+
+Every level deals a brand new random puzzle each time, and a built-in solver checks that each one can be solved and works out the fewest moves it takes.
+
+## Features
+
+- 🌊 **Six cartoon worlds**: ocean, meadow, outer space, candy land, snow and a sunset beach, each with its own moving scenery.
+- 💧 **Splash, the helper**: a water drop who reads out the goal, cheers you on and helps when you're stuck.
+- 📊 **Difficulty rating on every level**: one to five drops, from Easy to Super hard, plus the grade it fits.
+- ⭐ **Stars and best scores**: 3 stars for solving close to the fewest possible moves.
+- 🎓 **Grade picker**: choose kindergarten, 1st or 2nd grade and the right levels open up.
+- 🧠 **Adapts to your child**: after two hard times on a level, helper mode turns on (colors shown and an extra empty tube). A clean win turns it off, and the big Play button steps up after easy wins or back after a struggle.
+- 💡 **Hint, Undo, Start over, New puzzle**, and **Peek** on the no-color levels.
+- 🔊 **Words read out loud**: tap any clue, or finish a tube, to hear the word or number.
+- 💾 **Saves progress in the browser**: stars, unlocked levels and the puzzle in progress all come back next time.
+- 📱 **Made for iPhone and iPad**: big tap targets, works in portrait and landscape, and installs to the home screen.
+- ✈️ **Works offline** once it has loaded, so it's good for the car or a plane.
+- 🔒 **Private**: no accounts, ads, analytics or tracking. Everything stays on the device.
+
+## Levels
+
+Difficulty: 💧 Easy · 💧💧💧 Medium · 💧💧💧💧 Hard · 💧💧💧💧💧 Super hard
+
+### ➕ Math Island
+
+| # | Level | Grade | Difficulty | What it practises |
+|---|---|---|---|---|
+| 1 | Count to 5 | K | 💧 Easy | Numbers, dots, tally marks and number words to 5 |
+| 2 | Shape sort | K | 💧 Easy | Circles, squares, rectangles, triangles, hexagons and stars, filled, outlined and turned |
+| 3 | Count to 10 | K | 💧 Easy | Ten frames and number words to 10 |
+| 4 | Add to 10 | 1st | 💧💧 Easy | Addition facts within 10 |
+| 5 | Take away | 1st | 💧💧 Easy | Subtraction facts within 10 |
+| 6 | Add, no colors | 1st | 💧💧💧 Medium | Addition within 10 without color hints |
+| 7 | Tens and ones | 1st | 💧💧💧 Medium | Place value with base ten blocks |
+| 8 | Plus and minus | 1st | 💧💧💧 Medium | Mixed addition and subtraction |
+| 9 | Skip count | 1st | 💧💧💧 Medium | Counting by 2s, 5s and 10s |
+| 10 | Count to 120 | 1st | 💧💧💧 Medium | Counting in order past 100 |
+| 11 | Mystery number | 1st | 💧💧💧💧 Hard | Finding the missing number, like `4 + ▢ = 9` |
+| 12 | Add to 20 | 1st | 💧💧💧💧 Hard | Addition facts within 20 |
+| 13 | Math mix | 2nd | 💧💧💧💧💧 Super hard | Addition and subtraction within 20, four groups, no colors |
+
+### 🔤 Spelling Sky
+
+| # | Level | Grade | Difficulty | What it practises |
+|---|---|---|---|---|
+| 1 | First sounds | K | 💧 Easy | Beginning sounds with picture words |
+| 2 | Word families | K | 💧 Easy | Rhyming families like -at, -ig and -op |
+| 3 | Short vowels | 1st | 💧💧 Easy | The middle sound in words like cat, bed and pin |
+| 4 | Spell it | 1st | 💧💧 Easy | Spelling 3 letter words with pictures |
+| 5 | Families, no colors | 1st | 💧💧💧 Medium | Rhyming families without color hints |
+| 6 | Spell the pictures | 1st | 💧💧💧 Medium | Spelling words from the picture alone |
+| 7 | Sight words | 1st | 💧💧💧 Medium | 3 letter sight words like the, and, was |
+| 8 | Vowels, no colors | 1st | 💧💧💧 Medium | Short vowels, four groups, no color hints |
+| 9 | sh, ch and th | 1st | 💧💧💧💧 Hard | Digraphs |
+| 10 | Bigger words | 1st | 💧💧💧💧 Hard | Spelling 4 letter picture words |
+| 11 | Sight words 2 | 1st | 💧💧💧💧 Hard | 4 letter sight words like said, they, have |
+| 12 | Spelling star | 2nd | 💧💧💧💧💧 Super hard | Four 4 letter words from pictures alone |
+
+## Screenshots
+
+<table>
+<tr>
+<td align="center"><img src="docs/screenshots/iphone-grade.png" width="200"><br><sub>Pick a grade</sub></td>
+<td align="center"><img src="docs/screenshots/iphone-map-spelling.png" width="200"><br><sub>Spelling Sky</sub></td>
+<td align="center"><img src="docs/screenshots/iphone-play-tens.png" width="200"><br><sub>Tens and ones</sub></td>
+<td align="center"><img src="docs/screenshots/iphone-win.png" width="200"><br><sub>Stars and confetti</sub></td>
+</tr>
+</table>
+
+**iPad**
+
+<img src="docs/screenshots/ipad-landscape-play-shapes.png" width="49%" alt="Shape sort on iPad"> <img src="docs/screenshots/ipad-landscape-map-math.png" width="49%" alt="Level map on iPad">
+
+<details>
+<summary>More screenshots</summary>
+<br>
+<img src="docs/screenshots/ipad-play-digraph.png" width="32%"> <img src="docs/screenshots/ipad-pour.png" width="32%"> <img src="docs/screenshots/ipad-grownups.png" width="32%">
+</details>
+
+Screenshots are taken automatically in Safari's engine (WebKit) at iPhone and iPad sizes on every push.
+
+## For grown-ups
+
+Tap **Grown-ups** on the level map to:
+
+- choose the grade (K, 1st or 2nd),
+- turn adaptive play on or off,
+- turn sound effects and read-aloud on or off,
+- unlock every level,
+- see a short progress summary, like puzzles solved, how many needed no help, and the skills still being practised,
+- erase progress (tap twice to confirm).
+
+Progress lives in the browser's local storage on that device. Clearing the browser's website data erases it, and progress doesn't sync between devices.
+
+### Add it to the home screen
+
+On iPhone or iPad, open the game in Safari, tap the Share button, then **Add to Home Screen**. It opens full screen like an app and works offline.
+
+## Run it yourself
+
+It's one HTML file with no build step and no dependencies.
+
+```bash
+git clone https://github.com/christopherrbrown3/pour-and-learn.git
+cd pour-and-learn
+npm start          # serves the folder at http://localhost:8080
+```
+
+Opening `index.html` directly also works, apart from offline mode, which needs a web server.
+
+### Tests
+
+```bash
+npm install
+npm test
+```
+
+- `tests/generate.test.js` deals every level 30 times and checks each puzzle is solvable, not already solved, and quick to make.
+- `tests/play.test.js` plays every level to a win through the page, and checks undo, saving, resuming after a reload, carrying over stars from the first version, the grade picker and adaptive helper mode.
+- `tests/screenshots.js` takes the screenshots above with Playwright. It runs in GitHub Actions.
+
+## How it works
+
+- **Two kinds of puzzle on one engine.** Sorting levels pour the top layer onto the same group, and matching layers move together. Spelling and counting levels build a tube up toward a target word or number sequence one layer at a time.
+- **A solver behind every deal.** A breadth-first search checks that each random deal can be solved and finds the fewest moves, which sets the star targets and powers the Hint button.
+- **Saved data built for adapting.** Each finished or abandoned puzzle is recorded with its skill, grade, difficulty, moves, best possible moves, undos, restarts, hints, time and stars, so smarter adaptive play can be added later without losing history.
+
+## Next steps
+
+- Smarter adaptive play: change puzzle size and number ranges within a level, not only helper mode.
+- Your own spelling lists, such as this week's words from school.
+- More grade 2 levels: place value to 1,000, adding two-digit numbers, long vowels and blends.
+- A progress report for grown-ups by skill over time.
+
+## Hosting
+
+The game is served by GitHub Pages from the `main` branch at **[pourandlearn.christopherbrown.ai](https://pourandlearn.christopherbrown.ai)** (see `CNAME`).

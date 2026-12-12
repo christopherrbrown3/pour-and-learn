@@ -18,7 +18,7 @@ async function shoot(browserType,dev,tag){
  // first visit: grade picker
  await pg.goto(url);await pg.evaluate(()=>document.fonts.ready);await snap('grade');
  await pg.evaluate(s=>{localStorage.setItem('pourlearn-v2',JSON.stringify(s))},seed);
- await pg.goto(url);await pg.evaluate(()=>document.fonts.ready);await snap('map-math');
+ await pg.reload();await pg.evaluate(()=>document.fonts.ready);await snap('map-math');
  await pg.click('.tab[data-w="s"]');await snap('map-spelling');
  const play=async(id,n,moves)=>{await pg.evaluate(i=>{PL.start(i,true)},id);
   for(let k=0;k<moves;k++){const done=await pg.evaluate(()=>{const G=PL.G,r=PL.solve(G.tubes.map(t=>t.map(x=>x.tok)),PL.lv.cap,G.kind,G.targets,200000);if(!r||!r.first)return true;const t=document.querySelectorAll('.tube');t[r.first[0]].click();return r.first[1]});
