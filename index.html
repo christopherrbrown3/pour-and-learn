@@ -66,11 +66,11 @@ button:disabled{opacity:.45}
 .logo .splash{width:62px;height:68px;flex:none}
 .logo h1{font-size:clamp(30px,8vw,50px);line-height:1;color:#fff;text-shadow:0 3px 0 rgba(10,40,80,.35),0 0 18px rgba(10,40,80,.25)}
 .tabs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
-.tab{height:64px;border-radius:22px;font-size:clamp(18px,4.6vw,24px);background:rgba(255,255,255,.75);color:var(--ink);box-shadow:0 5px 0 rgba(0,0,0,.14);display:flex;align-items:center;justify-content:center;gap:10px}
+.tab{height:64px;border-radius:22px;font-size:clamp(18px,4.6vw,24px);background:rgba(255,255,255,.94);color:var(--ink);box-shadow:0 5px 0 rgba(0,0,0,.14);display:flex;align-items:center;justify-content:center;gap:10px}
 .tab[aria-selected=true]{background:var(--tc);color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.18)}
 .tab .ti{width:30px;height:30px;flex:none}
 .mpanel{background:rgba(255,255,255,.28);border:2px solid rgba(255,255,255,.55);border-radius:28px;padding:14px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
-.msum{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;color:#fff;font-family:Fredoka,sans-serif;font-weight:600;font-size:19px;text-shadow:0 2px 0 rgba(10,40,80,.35);margin:0 4px 12px}
+.msum{display:flex;justify-content:space-between;align-items:center;gap:4px 10px;flex-wrap:wrap;color:#fff;font-family:Fredoka,sans-serif;font-weight:600;font-size:18px;text-shadow:0 1px 0 rgba(10,40,80,.4);margin:0 0 12px;background:rgba(10,34,66,.5);border-radius:18px;padding:8px 14px}
 .msum b{color:var(--acc)}
 .playnext{width:100%;display:flex;align-items:center;gap:12px;background:#2ec27e;color:#fff;border-radius:22px;padding:10px 16px;margin-bottom:12px;box-shadow:0 5px 0 #1f8f5b;text-align:start}
 .playnext .pg{width:46px;height:46px;flex:none;border-radius:50%;background:rgba(255,255,255,.25);display:grid;place-items:center}
@@ -178,7 +178,7 @@ button:disabled{opacity:.45}
 .card{background:#fff;border-radius:32px;padding:22px;text-align:center;width:min(420px,100%);position:relative;z-index:2;box-shadow:0 10px 0 rgba(0,0,0,.15);max-height:calc(100dvh - 32px);overflow-y:auto}
 .card h2{font-size:40px;line-height:1.05;color:var(--ink)}
 .card .splash{width:96px;height:106px;margin:-70px auto 0;display:block}
-#win .card{overflow:visible}
+#win .card,#grade .card{overflow:visible}
 .bigstars{display:flex;justify-content:center;gap:6px;margin:8px 0 2px}
 .bigstars svg{width:62px;height:62px;animation:pop .45s cubic-bezier(.3,1.6,.5,1) both}
 .bigstars svg:nth-child(2){animation-delay:.25s}.bigstars svg:nth-child(3){animation-delay:.5s}
@@ -685,7 +685,7 @@ function fit(){
  if(!G||playS.hidden)return;
  const W=board.clientWidth-16,H=board.clientHeight-16,n=G.tubes.length,cap=lv.cap;let best=null;
  if(W<60||H<60)return;
- for(let r=1;r<=3;r++){const per=Math.ceil(n/r),gap=Math.max(10,Math.min(26,W*.03)),tw=Math.min(118,(W-gap*(per-1))/per),rowH=(H-gap*(r-1))/r,lh=Math.min(80,tw*.9,(rowH-20-14)/cap),score=Math.min(tw/1.25,lh);
+ for(let r=1;r<=3;r++){const per=Math.ceil(n/r),gap=Math.max(10,Math.min(26,W*.03)),tw=Math.min(132,(W-gap*(per-1))/per),rowH=(H-gap*(r-1))/r,lh=Math.min(92,tw*.9,(rowH-20-14)/cap),score=Math.min(tw/1.25,lh);
   if(!best||score>best.score+.5)best={score,per,gap,tw,lh}}
  const s=board.style;s.setProperty('--tw',best.tw+'px');s.setProperty('--lh',best.lh+'px');s.setProperty('--gap',best.gap+'px');s.setProperty('--cap',cap);s.setProperty('--fs',Math.min(best.tw*.36,best.lh*.56)+'px');
  rows.style.maxWidth=(best.per*best.tw+(best.per-1)*best.gap+2)+'px'}
@@ -718,7 +718,7 @@ function statsText(){const P=S.plays;if(!P.length)return 'No puzzles finished ye
  const wins=P.filter(p=>p.won),clean=wins.filter(isClean).length,mins=Math.round(P.reduce((a,p)=>a+(p.secs||0),0)/60);
  const by={};wins.forEach(p=>{(by[p.skill]=by[p.skill]||[]).push(p)});
  const tough=Object.entries(by).map(([k,a])=>[k,a.filter(isHard).length/a.length]).filter(x=>x[1]>=.5).map(x=>x[0]);
- return `${wins.length} puzzles solved, ${clean} of them without help, about ${mins} minute${mins===1?'':'s'} of play.`+(tough.length?` Still practising: ${tough.slice(0,3).join(', ')}.`:'')}
+ return `${wins.length} puzzle${wins.length===1?'':'s'} solved, ${clean} without any help, about ${Math.max(1,mins)} minute${mins>1?'s':''} of play.`+(tough.length?` Still practising: ${tough.slice(0,3).join(', ')}.`:'')}
 $('#grown').onclick=()=>{$('#oSnd').checked=S.sound;$('#oVoice').checked=S.voice;$('#oAll').checked=S.unlockAll;$('#oAdapt').checked=S.adapt;segShow($('#oGrade'),S.grade);$('#oStats').textContent=statsText();resetArm=0;$('#oReset').textContent='Erase progress';set.hidden=false};
 $('#oGrade').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.grade=+b.dataset.g;save();segShow($('#oGrade'),S.grade);renderMap()});
 $('#oAdapt').onchange=e=>{S.adapt=e.target.checked;save();renderMap()};
